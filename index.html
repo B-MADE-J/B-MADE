@@ -28,9 +28,9 @@ body.light-page .footer{color:rgba(41,36,58,.72)}
 .brand{display:inline-flex;align-items:center;gap:9px;color:var(--accent-dark);font:22px 'Jua',sans-serif;letter-spacing:.3px}
 .brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(140,117,245,.12)}
 .top-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px}
-.sound-button,.record-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border:0;border-radius:999px;color:#29243a;background:#fff;font:600 13px 'Pretendard',sans-serif;cursor:pointer;transition:.2s;white-space:nowrap}
+.sound-button,.record-button,.fullscreen-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border:0;border-radius:999px;color:#29243a;background:#fff;font:600 13px 'Pretendard',sans-serif;cursor:pointer;transition:.2s;white-space:nowrap}
 .sound-button[aria-pressed="true"]{color:#fff;background:#5b469b}
-.sound-button:hover,.record-button:hover{transform:translateY(-2px)}
+.sound-button:hover,.record-button:hover,.fullscreen-button:hover{transform:translateY(-2px)}
 h1{margin-bottom:9px;font:clamp(30px,6vw,43px) 'Jua',sans-serif;letter-spacing:-.6px}
 .subtitle{color:var(--muted);font-size:14px;line-height:1.6}
 .counter{display:inline-flex;align-items:center;gap:10px;margin:25px auto 4px;padding:12px 20px;border:1px solid rgba(255,255,255,.24);border-radius:18px;background:rgba(24,19,43,.48)}
@@ -91,7 +91,7 @@ h1{margin-bottom:9px;font:clamp(30px,6vw,43px) 'Jua',sans-serif;letter-spacing:-
  body{justify-content:flex-start;padding:max(10px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom))}
  .app{width:100%;min-height:calc(100svh - max(10px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)));padding:18px 13px 20px;display:flex;flex-direction:column;justify-content:center}
  .topline{margin-bottom:18px;gap:8px}.brand{gap:7px;font-size:18px}.brand-mark{width:30px;height:30px;border-radius:9px}
- .sound-button,.record-button{min-height:40px;padding:0 10px;font-size:11px}.top-actions{gap:5px}
+ .sound-button,.record-button,.fullscreen-button{min-height:40px;padding:0 10px;font-size:11px}.top-actions{gap:5px}
  h1{font-size:clamp(27px,8vw,35px)}.subtitle{font-size:13px}
  .counter{margin:19px auto 0;padding:10px 17px}#bestRecord{font-size:20px}
  .challenge-panel{gap:8px}.challenge-info{padding:9px 11px;gap:9px}.challenge-stat strong{font-size:18px}
@@ -103,7 +103,7 @@ h1{margin-bottom:9px;font:clamp(30px,6vw,43px) 'Jua',sans-serif;letter-spacing:-
  .dot{width:9px;height:9px;padding:0}.dot.active{width:25px}
  .hint{margin-top:14px;font-size:11px;line-height:1.5}.footer{margin-top:18px;font-size:10px}
 }
-@media(max-width:360px){.app{padding-left:10px;padding-right:10px}.brand{font-size:16px}.sound-button,.record-button{padding:0 8px;font-size:10px}.page{height:235px}.key{width:72vw;height:72vw}.hint{max-width:260px;margin-left:auto;margin-right:auto}}
+@media(max-width:360px){.app{padding-left:10px;padding-right:10px}.brand{font-size:16px}.sound-button,.record-button,.fullscreen-button{padding:0 8px;font-size:10px}.page{height:235px}.key{width:72vw;height:72vw}.hint{max-width:260px;margin-left:auto;margin-right:auto}}
 @media(max-height:680px) and (max-width:600px){.app{justify-content:flex-start}.topline{margin-bottom:12px}.counter{margin-top:12px}.page{height:220px}.hint{margin-top:8px}.footer{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>
@@ -115,6 +115,7 @@ h1{margin-bottom:9px;font:clamp(30px,6vw,43px) 'Jua',sans-serif;letter-spacing:-
  <div class="brand"><span class="brand-mark">⌨</span>KEYCAP PLAY</div>
  <div class="top-actions">
   <button class="record-button" id="rankingButton" type="button">🏆 기록</button>
+  <button class="record-button fullscreen-button" id="fullscreenButton" type="button" aria-label="전체 화면으로 보기" aria-pressed="false" title="전체 화면">⛶ 전체 화면</button>
   <button class="sound-button" id="soundButton" type="button" aria-pressed="false"><span id="soundIcon">♫</span><span id="soundText">배경음악 켜기</span></button>
  </div>
 </header>
@@ -173,6 +174,7 @@ const GAME_DURATION=15000,STORAGE_KEY="BEMADE_KEYCAP_RANKING_V1";
 let challengeActive=false,challengeStartTotal=0,challengeEndTime=0,challengeTimer=null,pendingScore=0,total=0;
 const pages=document.querySelector(".pages"),slider=document.querySelector(".slider"),background=document.getElementById("background");
 const soundButton=document.getElementById("soundButton"),soundIcon=document.getElementById("soundIcon"),soundText=document.getElementById("soundText");
+const fullscreenButton=document.getElementById("fullscreenButton");
 const prevButton=document.getElementById("prevButton"),nextButton=document.getElementById("nextButton");
 const dots=Array.from(document.querySelectorAll(".dot")),keys=Array.from(document.querySelectorAll(".key"));
 const startGameButton=document.getElementById("startGameButton"),timeLeftDisplay=document.getElementById("timeLeft"),gameScoreDisplay=document.getElementById("gameScore"),challengeMessage=document.getElementById("challengeMessage");
@@ -190,6 +192,29 @@ function updatePage(){document.body.classList.toggle("light-page",currentPage===
 function goToPage(page){const nextPage=Math.max(0,Math.min(backgrounds.length-1,page));if(nextPage===currentPage)return;currentPage=nextPage;updatePage()}
 prevButton.addEventListener("click",()=>goToPage(currentPage-1));nextButton.addEventListener("click",()=>goToPage(currentPage+1));
 dots.forEach(dot=>dot.addEventListener("click",()=>goToPage(Number(dot.dataset.page))));
+function updateFullscreenButton(){
+ const isFullscreen=!!document.fullscreenElement;
+ fullscreenButton.textContent=isFullscreen?"⛶ 전체 화면 종료":"⛶ 전체 화면";
+ fullscreenButton.setAttribute("aria-label",isFullscreen?"전체 화면 종료":"전체 화면으로 보기");
+ fullscreenButton.setAttribute("aria-pressed",String(isFullscreen));
+ fullscreenButton.title=isFullscreen?"전체 화면 종료":"전체 화면";
+}
+fullscreenButton.addEventListener("click",async()=>{
+ try{
+  if(document.fullscreenElement){
+   await document.exitFullscreen();
+  }else if(document.documentElement.requestFullscreen){
+   await document.documentElement.requestFullscreen();
+  }else{
+   alert("현재 브라우저에서는 전체 화면 기능을 지원하지 않습니다.");
+  }
+ }catch(error){
+  console.warn("전체 화면 전환에 실패했습니다.",error);
+  alert("전체 화면으로 전환할 수 없습니다. 브라우저 설정을 확인해주세요.");
+ }
+});
+document.addEventListener("fullscreenchange",updateFullscreenButton);
+updateFullscreenButton();
 soundButton.addEventListener("click",async()=>{try{if(bgmOn){bgm.pause();bgmOn=false}else{await bgm.play();bgmOn=true}soundButton.setAttribute("aria-pressed",String(bgmOn));soundIcon.textContent=bgmOn?"♫":"♪";soundText.textContent=bgmOn?"배경음악 끄기":"배경음악 켜기"}catch(error){bgmOn=false;soundButton.setAttribute("aria-pressed","false");soundIcon.textContent="♪";soundText.textContent="배경음악 켜기";console.warn("배경음악을 재생할 수 없습니다.",error)}});
 function playKeyAnimation(key){const frames=animations[key.dataset.animation];if(!frames)return;const image=key.querySelector("img"),token=(key._animationToken||0)+1;key._animationToken=token;clearTimeout(key._animationTimer);let frameIndex=0;function showNextFrame(){if(!key._isActive||key._animationToken!==token)return;image.src=frames[frameIndex++];if(frameIndex<frames.length)key._animationTimer=setTimeout(showNextFrame,80)}showNextFrame()}
 function stopKeyAnimation(key){key._animationToken=(key._animationToken||0)+1;clearTimeout(key._animationTimer);const image=key.querySelector("img");if(image&&key._baseImageSrc)image.src=key._baseImageSrc;key.classList.remove("pressed")}
