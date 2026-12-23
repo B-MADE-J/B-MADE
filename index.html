@@ -1,397 +1,244 @@
-<!DOCTYPE html>
-<html lang="ko">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#f7f4ff">
-<title>KEYCAP PLAYGROUND</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#fff;--muted:#e2dced;--accent:#d5c8ff;--accent-dark:#eee8ff;--line:rgba(90,75,130,.12)}
-*{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100%}
-body{min-height:100vh;min-height:100svh;padding:max(14px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-x:hidden;color:var(--ink);font-family:'Pretendard',sans-serif;background:#f7f4ff}
-body.light-page{--ink:#29243a;--muted:#625b70;--accent:#7862c9;--accent-dark:#55418f;--line:rgba(48,38,75,.22)}
-body.light-page .brand{color:#55418f}
-body.light-page .brand-mark{background:rgba(65,49,110,.10);box-shadow:inset 0 0 0 1px rgba(65,49,110,.16)}
-body.light-page .counter{background:rgba(255,255,255,.58);border-color:rgba(48,38,75,.18)}
-body.light-page .counter-label{color:#554d66}
-body.light-page #bestRecord{color:#55418f}
-body.light-page .dot{background:rgba(48,38,75,.28)}
-body.light-page .dot.active{background:#7862c9}
-body.light-page .footer{color:rgba(41,36,58,.72)}
-#background{position:fixed;inset:0;z-index:-1;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:1;pointer-events:none}
-.app{width:min(100%,760px);padding:clamp(18px,4vw,42px);background:transparent;text-align:center}
-.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}
-.brand{display:inline-flex;align-items:center;gap:9px;color:var(--accent-dark);font:22px 'Jua',sans-serif;letter-spacing:.3px}
-.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(140,117,245,.12)}
-.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px}
-.sound-button,.record-button,.fullscreen-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border:0;border-radius:999px;color:#29243a;background:#fff;font:600 13px 'Pretendard',sans-serif;cursor:pointer;transition:.2s;white-space:nowrap}
-.sound-button[aria-pressed="true"]{color:#fff;background:#5b469b}
-.sound-button:hover,.record-button:hover,.fullscreen-button:hover{transform:translateY(-2px)}
-h1{margin-bottom:9px;font:clamp(30px,6vw,43px) 'Jua',sans-serif;letter-spacing:-.6px}
-.subtitle{color:var(--muted);font-size:14px;line-height:1.6}
-.counter{display:inline-flex;align-items:center;gap:10px;margin:25px auto 4px;padding:12px 20px;border:1px solid rgba(255,255,255,.24);border-radius:18px;background:rgba(24,19,43,.48)}
-.counter-label{color:rgba(255,255,255,.78);font-size:13px;font-weight:600}
-#bestRecord{color:var(--accent-dark);font:22px 'Jua',sans-serif;font-variant-numeric:tabular-nums;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.challenge-panel{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:13px auto 5px}
-.challenge-info{display:flex;align-items:center;gap:12px;padding:10px 15px;border-radius:14px;background:rgba(255,255,255,.78);color:#55418f}
-.challenge-stat{display:flex;flex-direction:column;gap:3px}
-.challenge-stat span:first-child{font-size:10px;color:#777087;font-weight:700}
-.challenge-stat strong{font:20px 'Jua',sans-serif;font-variant-numeric:tabular-nums}
-.challenge-divider{width:1px;height:30px;background:rgba(85,65,143,.2)}
-#startGameButton{min-height:43px;padding:0 20px;border:0;border-radius:13px;color:#fff;background:#7056bd;font:16px 'Jua',sans-serif;cursor:pointer;transition:.2s}
-#startGameButton:hover:not(:disabled){background:#58419e;transform:translateY(-2px)}
-#startGameButton:disabled{opacity:.55;cursor:default}
-.challenge-message{min-height:19px;margin-top:8px;color:var(--muted);font-size:12px}
-.slider{width:100%;margin-top:8px;overflow:hidden;border-radius:24px;touch-action:pan-y;overscroll-behavior-x:contain}
-.pages{display:flex;transition:transform .42s cubic-bezier(.22,.8,.25,1);will-change:transform}
-.page{position:relative;display:flex;flex:0 0 100%;min-width:100%;height:clamp(250px,min(48vw,52svh),390px);align-items:center;justify-content:center}
-.key{position:relative;display:flex;width:min(70vw,330px);height:min(70vw,330px);max-width:100%;max-height:100%;align-items:center;justify-content:center;overflow:visible;border-radius:34px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;transition:transform .16s ease;user-select:none}
-.key img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;transform:scale(1.9);filter:drop-shadow(0 20px 15px rgba(43,34,74,.15))}
-.key.key23 img{transform:scale(1.45)}
-.key.pressed{transform:translateY(8px) scale(.97)}
-.key:focus-visible{outline:3px solid var(--accent);outline-offset:12px}
-.particle{position:absolute;z-index:10;pointer-events:none;transform-origin:center}
-.navigation{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:4px}
-.nav-arrow{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;color:#29243a;background:#fff;font-size:19px;cursor:pointer;transition:.2s}
-.nav-arrow:hover:not(:disabled){color:var(--accent-dark);transform:translateY(-2px)}
-.nav-arrow:disabled{opacity:.35;cursor:default}
-.dots{display:flex;align-items:center;gap:8px}
-.dot{width:8px;height:8px;border:0;border-radius:20px;background:rgba(255,255,255,.48);cursor:pointer;transition:.25s}
-.dot.active{width:23px;background:#d5c8ff}
-.hint{margin-top:18px;color:var(--muted);font-size:12px}
-.footer{margin-top:28px;color:rgba(255,255,255,.76);font-size:11px;letter-spacing:.5px}
-.game-dialog{width:min(92%,430px);max-height:85svh;margin:auto;padding:26px 22px;border:0;border-radius:23px;color:#29243a;background:#fff;box-shadow:0 15px 60px rgba(30,20,60,.25);font-family:'Pretendard',sans-serif;text-align:center;overflow-y:auto}
-.game-dialog::backdrop{background:rgba(20,15,40,.58);backdrop-filter:blur(5px)}
-.dialog-title{margin-bottom:9px;color:#55418f;font:27px 'Jua',sans-serif}
-.dialog-description{margin-bottom:20px;color:#777087;font-size:13px;line-height:1.6}
-.result-score{margin:15px 0 20px;color:#7056bd;font:48px 'Jua',sans-serif}
-.result-score small{font-size:17px}
-.name-input{width:100%;height:48px;padding:0 15px;border:1px solid #ddd5ef;border-radius:12px;outline:none;color:#29243a;background:#faf9ff;font:15px 'Pretendard',sans-serif}
-.name-input:focus{border-color:#8068cb;box-shadow:0 0 0 3px rgba(128,104,203,.12)}
-.dialog-actions{display:flex;gap:9px;margin-top:15px}
-.dialog-button{flex:1;min-height:44px;padding:0 12px;border:0;border-radius:11px;font:15px 'Jua',sans-serif;cursor:pointer;transition:.2s}
-.dialog-button.primary{color:#fff;background:#7056bd}
-.dialog-button.secondary{color:#55418f;background:#eee9fa}
-.dialog-button.danger{color:#fff;background:#d65e72}
-.dialog-button:hover{filter:brightness(.95)}
-.ranking-list{margin-top:18px;text-align:left}
-.ranking-row{display:flex;align-items:center;gap:10px;padding:12px 10px;border-bottom:1px solid #eeeaf5;border-radius:8px}
-.ranking-row:first-child{background:#fff8e6}
-.ranking-number{width:30px;color:#8068cb;font:19px 'Jua',sans-serif;text-align:center}
-.ranking-name{flex:1;min-width:0;overflow:hidden;color:#383047;font-size:14px;font-weight:700;text-align:left;text-overflow:ellipsis;white-space:nowrap}
-.ranking-score{color:#7056bd;font:19px 'Jua',sans-serif;white-space:nowrap}
-.ranking-date{color:#9992a7;font-size:10px}
-.admin-record-note{display:block;margin-top:3px;color:#9b83c5;font-size:9px;font-weight:500;line-height:1.3;white-space:normal}
-.empty-ranking{padding:30px 10px;color:#9992a7;font-size:13px}
-.ranking-footer{margin-top:18px;display:flex;gap:9px}
-@media(max-width:600px){
- body{justify-content:flex-start;padding:max(10px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom))}
- .app{width:100%;min-height:calc(100svh - max(10px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)));padding:18px 13px 20px;display:flex;flex-direction:column;justify-content:center}
- .topline{margin-bottom:18px;gap:8px}.brand{gap:7px;font-size:18px}.brand-mark{width:30px;height:30px;border-radius:9px}
- .sound-button,.record-button,.fullscreen-button{min-height:40px;padding:0 10px;font-size:11px}.top-actions{gap:5px}
- h1{font-size:clamp(27px,8vw,35px)}.subtitle{font-size:13px}
- .counter{margin:19px auto 0;padding:10px 17px}#bestRecord{font-size:20px}
- .challenge-panel{gap:8px}.challenge-info{padding:9px 11px;gap:9px}.challenge-stat strong{font-size:18px}
- #startGameButton{min-height:40px;padding:0 14px;font-size:14px}
- .page{height:clamp(230px,39svh,330px);min-height:0}
- .key{width:min(76vw,290px,34svh);height:min(76vw,290px,34svh)}
- .key img{transform:scale(1.65)}.key.key23 img{transform:scale(1.3)}
- .navigation{gap:16px;margin-top:0}.nav-arrow{width:42px;height:42px;font-size:22px}
- .dot{width:9px;height:9px;padding:0}.dot.active{width:25px}
- .hint{margin-top:14px;font-size:11px;line-height:1.5}.footer{margin-top:18px;font-size:10px}
-}
-@media(max-width:360px){.app{padding-left:10px;padding-right:10px}.brand{font-size:16px}.sound-button,.record-button,.fullscreen-button{padding:0 8px;font-size:10px}.page{height:235px}.key{width:72vw;height:72vw}.hint{max-width:260px;margin-left:auto;margin-right:auto}}
-@media(max-height:680px) and (max-width:600px){.app{justify-content:flex-start}.topline{margin-bottom:12px}.counter{margin-top:12px}.page{height:220px}.hint{margin-top:8px}.footer{margin-top:10px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
-
-.admin-overlay{position:fixed;inset:0;z-index:10000;background:rgba(20,18,35,.72);display:none;align-items:center;justify-content:center;padding:16px}
-.admin-overlay.show{display:flex}
-.admin-panel{width:min(440px,100%);max-height:min(85vh,760px);overflow:auto;background:#fff;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0005;color:#29243b}
-.admin-panel h2{margin:0 0 8px;font-size:22px}.admin-panel p{margin:0 0 16px;color:#777}
-.admin-panel input{width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:11px;padding:12px;margin:5px 0 10px;font:inherit}
-.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.admin-actions button,.admin-row button{border:0;border-radius:10px;padding:10px 13px;font:inherit;cursor:pointer;background:#eee}
-.admin-actions .primary{background:#6d5ce8;color:white}
-.admin-list{display:grid;gap:8px;margin-top:16px}.admin-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px;background:#f7f6fb;border-radius:12px}
-.admin-row span{min-width:0;overflow-wrap:anywhere}.admin-row button{padding:7px 9px}.admin-hidden{display:none!important}
-.admin-error{color:#c33!important;min-height:1.2em;margin:0 0 8px!important}
-
-</style>
-</head>
-<body>
-<div id="background" aria-hidden="true"></div>
-<main class="app">
-<header class="topline">
- <div class="brand"><span class="brand-mark">⌨</span>KEYCAP PLAY</div>
- <div class="top-actions">
-  <button class="record-button" id="rankingButton" type="button">🏆 기록</button>
-  <button class="record-button fullscreen-button" id="fullscreenButton" type="button" aria-label="전체 화면으로 보기" aria-pressed="false" title="전체 화면">⛶ 전체 화면</button>
-  <button class="sound-button" id="soundButton" type="button" aria-pressed="false"><span id="soundIcon">♫</span><span id="soundText">배경음악 켜기</span></button>
- </div>
-</header>
-<section>
- <h1>오늘의 키캡 놀이터</h1>
- <p class="subtitle">마음에 드는 키캡을 톡톡 눌러보세요!</p>
- <div class="counter" aria-live="polite">
-  <span class="counter-label">🏆 역대 1등</span>
-  <span id="bestRecord">아직 기록이 없습니다</span>
- </div>
- <div class="challenge-panel">
-  <div class="challenge-info">
-   <div class="challenge-stat"><span>남은 시간</span><strong id="timeLeft">15.0초</strong></div>
-   <div class="challenge-divider"></div>
-   <div class="challenge-stat"><span>게임 점수</span><strong id="gameScore">0</strong></div>
-  </div>
-  <button id="startGameButton" type="button">15초 게임 시작</button>
- </div>
- <p class="challenge-message" id="challengeMessage" aria-live="polite">15초 동안 키캡을 최대한 많이 눌러보세요!</p>
-</section>
-<section class="slider" aria-label="키캡 선택"><div class="pages">
- <div class="page"><div class="key" data-key="1" role="button" tabindex="0" aria-label="첫 번째 키캡"><img src="https://hakgeo212543-hub.github.io/keycap2/spike.png" alt="스파이크 키캡"></div></div>
- <div class="page"><div class="key key23" data-key="2" data-animation="2" role="button" tabindex="0" aria-label="두 번째 천사 키캡"><img src="https://hakgeo212543-hub.github.io/keycap2/angel_01_535x466.png" alt="천사 키캡"></div></div>
- <div class="page"><div class="key key23" data-key="3" data-animation="3" role="button" tabindex="0" aria-label="세 번째 악마 키캡"><img src="https://hakgeo212543-hub.github.io/keycap2/devil_01_535x466.png" alt="악마 키캡"></div></div>
-</div></section>
-<nav class="navigation" aria-label="키캡 페이지 이동">
- <button class="nav-arrow" id="prevButton" type="button" aria-label="이전 키캡">‹</button>
- <div class="dots"><button class="dot active" type="button" aria-label="첫 번째 키캡" data-page="0"></button><button class="dot" type="button" aria-label="두 번째 키캡" data-page="1"></button><button class="dot" type="button" aria-label="세 번째 키캡" data-page="2"></button></div>
- <button class="nav-arrow" id="nextButton" type="button" aria-label="다음 키캡">›</button>
-</nav>
-<p class="hint">키캡을 누르거나 좌우로 밀어서 다른 키캡을 만나보세요</p>
-<footer class="footer">A LITTLE KEYCAP, A LOT OF FUN ✦</footer>
-</main>
-<dialog class="game-dialog" id="resultDialog">
- <h2 class="dialog-title">🎉 게임 종료!</h2>
- <p class="dialog-description">15초 동안 정말 수고했어요!<br>이름을 입력하고 기록을 남겨보세요.</p>
- <div class="result-score"><span id="finalScore">0</span><small>회</small></div>
- <form id="nameForm">
-  <input class="name-input" id="playerName" type="text" maxlength="12" placeholder="이름을 입력하세요 (최대 12자)" autocomplete="off">
-  <div class="dialog-actions"><button class="dialog-button secondary" id="skipSaveButton" type="button">기록 안 하기</button><button class="dialog-button primary" id="saveRecordButton" type="button">기록 저장</button></div>
- </form>
-</dialog>
-<dialog class="game-dialog" id="rankingDialog">
- <h2 class="dialog-title">🏆 TOP RANKING</h2>
- <p class="dialog-description">15초 게임 최고 기록 순위표</p>
- <div class="ranking-list" id="rankingList"></div>
- <div class="ranking-footer"><button class="dialog-button" id="adminButton" type="button">🔐 관리자</button><button class="dialog-button danger" id="resetRecordsButton" type="button">기록 초기화</button><button class="dialog-button secondary" id="closeRankingButton" type="button">닫기</button></div>
-</dialog>
-
-<div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
- <div class="admin-panel">
-  <h2 id="adminTitle">🔐 관리자 기록 관리</h2>
-  <p id="adminIntro">관리자 비밀번호를 입력하세요.</p>
-  <div id="adminLogin">
-   <label for="adminPassword">비밀번호</label>
-   <input id="adminPassword" type="password" autocomplete="current-password" placeholder="비밀번호 입력">
-   <p class="admin-error" id="adminError"></p>
-   <div class="admin-actions"><button class="primary" id="adminLoginSubmit" type="button">로그인</button><button id="adminCloseLogin" type="button">닫기</button></div>
-  </div>
-  <div id="adminManager" class="admin-hidden">
-   <section class="admin-password-section" style="margin:0 0 18px;padding:12px;border:1px solid #e7e3f2;border-radius:14px;background:#faf9ff">
-    <strong>🔑 관리자 비밀번호 변경</strong>
-    <label for="adminNewPassword" style="display:block;margin-top:10px">새 비밀번호</label><input id="adminNewPassword" type="password" autocomplete="new-password" placeholder="새 비밀번호 (4자 이상)">
-    <label for="adminConfirmPassword">새 비밀번호 확인</label><input id="adminConfirmPassword" type="password" autocomplete="new-password" placeholder="새 비밀번호 다시 입력">
-    <div class="admin-actions"><button class="primary" id="adminChangePassword" type="button">비밀번호 변경</button></div>
-    <p class="admin-error" id="adminPasswordMessage" aria-live="polite"></p>
-   </section>
-   <label for="adminName">닉네임</label><input id="adminName" maxlength="24" placeholder="닉네임">
-   <label for="adminScore">점수 (회)</label><input id="adminScore" type="number" min="0" max="999999" step="1" placeholder="점수">
-   <div class="admin-actions"><button class="primary" id="adminSaveRecord" type="button">기록 추가</button><button id="adminLogout" type="button">로그아웃</button><button id="adminClose" type="button">닫기</button></div>
-   <div class="admin-list" id="adminRecordList"></div>
-  </div>
- </div>
-</div>
-
-<script>
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="theme-color" content="#f7f4ff"><title>KEYCAP PLAYGROUND</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet"><style>:root{--ink:#fff;--muted:#e2dced;--accent:#d5c8ff;--accent-dark:#eee8ff;--line:rgba(90,75,130,.12)}*{box-sizing:border-box;margin:0;padding:0;font-family:'Pretendard',sans-serif}button,input{font-family:inherit}html,body{min-height:100%}body{min-height:100vh;min-height:100svh;padding:max(14px,env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:center;overflow-x:hidden;color:var(--ink);font-family:'Pretendard',sans-serif;background:#f7f4ff}body.light-page{--ink:#29243a;--muted:#625b70;--accent:#7862c9;--accent-dark:#55418f;--line:rgba(48,38,75,.22)}body.light-page .brand{color:#55418f}body.light-page .brand-mark{background:rgba(65,49,110,.10);box-shadow:inset 0 0 0 1px rgba(65,49,110,.16)}body.light-page .counter{background:rgba(255,255,255,.58);border-color:rgba(48,38,75,.18)}body.light-page .counter-label{color:#554d66}body.light-page #bestRecord{color:#55418f}body.light-page .dot{background:rgba(48,38,75,.28)}body.light-page .dot.active{background:#7862c9}body.light-page .footer{color:rgba(41,36,58,.72)}#background{position:fixed;inset:0;z-index:-1;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:1;pointer-events:none}.app{width:min(100%,760px);padding:clamp(18px,4vw,42px);background:transparent;text-align:center}.topline{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:28px}.brand{display:inline-flex;align-items:center;gap:9px;color:var(--accent-dark);font:700 22px 'Pretendard',sans-serif;letter-spacing:.3px}.brand-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:rgba(255,255,255,.18);box-shadow:inset 0 0 0 1px rgba(140,117,245,.12)}.top-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px}.sound-button,.record-button,.fullscreen-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:0 14px;border:0;border-radius:999px;color:#29243a;background:#fff;font:600 13px 'Pretendard',sans-serif;cursor:pointer;transition:.2s;white-space:nowrap}.sound-button[aria-pressed="true"]{color:#fff;background:#5b469b}.sound-button:hover,.record-button:hover,.fullscreen-button:hover{transform:translateY(-2px)}h1{margin-bottom:9px;font:800 clamp(30px,6vw,43px) 'Pretendard',sans-serif;letter-spacing:-.6px}.subtitle{color:var(--muted);font-size:14px;line-height:1.6}.counter{display:inline-flex;align-items:center;gap:10px;margin:25px auto 4px;padding:12px 20px;border:1px solid rgba(255,255,255,.24);border-radius:18px;background:rgba(24,19,43,.48)}.counter-label{color:rgba(255,255,255,.78);font-size:13px;font-weight:600}#bestRecord{color:var(--accent-dark);font:700 22px 'Pretendard',sans-serif;font-variant-numeric:tabular-nums;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.challenge-panel{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:13px auto 5px}.challenge-info{display:flex;align-items:center;gap:12px;padding:10px 15px;border-radius:14px;background:rgba(255,255,255,.78);color:#55418f}.challenge-stat{display:flex;flex-direction:column;gap:3px}.challenge-stat span:first-child{font-size:10px;color:#777087;font-weight:700}.challenge-stat strong{font:700 20px 'Pretendard',sans-serif;font-variant-numeric:tabular-nums}.challenge-divider{width:1px;height:30px;background:rgba(85,65,143,.2)}#startGameButton{min-height:43px;padding:0 20px;border:0;border-radius:13px;color:#fff;background:#7056bd;font:700 16px 'Pretendard',sans-serif;cursor:pointer;transition:.2s}#startGameButton:hover:not(:disabled){background:#58419e;transform:translateY(-2px)}#startGameButton:disabled{opacity:.55;cursor:default}.challenge-message{min-height:19px;margin-top:8px;color:var(--muted);font-size:12px}.slider{width:100%;margin-top:8px;overflow:hidden;border-radius:24px;touch-action:pan-y;overscroll-behavior-x:contain}.pages{display:flex;transition:transform .42s cubic-bezier(.22,.8,.25,1);will-change:transform}.page{position:relative;display:flex;flex:0 0 100%;min-width:100%;height:clamp(250px,min(48vw,52svh),390px);align-items:center;justify-content:center}.key{position:relative;display:flex;width:min(56vw,264px);height:min(56vw,264px);max-width:100%;max-height:100%;align-items:center;justify-content:center;overflow:visible;border-radius:34px;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;transition:transform .16s ease;user-select:none}.key img{position:absolute;inset:-12.5%;width:125%;height:125%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;transform:scale(1.9);filter:drop-shadow(0 20px 15px rgba(43,34,74,.15))}.key.key23 img{transform:scale(1.45)}.key::after{content:"";position:absolute;z-index:2;inset:2.5%;border-radius:inherit;background:transparent;pointer-events:auto}.key[data-key="1"]::after{inset:20%}.key.pressed{transform:translateY(8px) scale(.97)}.key:focus-visible{outline:3px solid var(--accent);outline-offset:12px}.particle{position:absolute;z-index:10;pointer-events:none;transform-origin:center}.navigation{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:4px}.nav-arrow{display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:50%;color:#29243a;background:#fff;font-size:19px;cursor:pointer;transition:.2s}.nav-arrow:hover:not(:disabled){color:var(--accent-dark);transform:translateY(-2px)}.nav-arrow:disabled{opacity:.35;cursor:default}.dots{display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border:0;border-radius:20px;background:rgba(255,255,255,.48);cursor:pointer;transition:.25s}.dot.active{width:23px;background:#d5c8ff}.hint{margin-top:18px;color:var(--muted);font-size:12px}.footer{margin-top:28px;color:rgba(255,255,255,.76);font-size:11px;letter-spacing:.5px}.game-dialog{width:min(92%,430px);max-height:85svh;margin:auto;padding:26px 22px;border:0;border-radius:23px;color:#29243a;background:#fff;box-shadow:0 15px 60px rgba(30,20,60,.25);font-family:'Pretendard',sans-serif;text-align:center;overflow-y:auto}.game-dialog::backdrop,.stop-dialog::backdrop{background:rgba(20,15,40,.58);backdrop-filter:blur(5px)}.dialog-title{margin-bottom:9px;color:#55418f;font:800 27px 'Pretendard',sans-serif}.dialog-description{margin-bottom:20px;color:#777087;font-size:13px;line-height:1.6}.result-score{margin:15px 0 20px;color:#7056bd;font:800 48px 'Pretendard',sans-serif}.result-score small{font-size:17px}.name-input{width:100%;height:48px;padding:0 15px;border:1px solid #ddd5ef;border-radius:12px;outline:none;color:#29243a;background:#faf9ff;font:15px 'Pretendard',sans-serif}.name-input:focus{border-color:#8068cb;box-shadow:0 0 0 3px rgba(128,104,203,.12)}.dialog-actions{display:flex;gap:9px;margin-top:15px}.dialog-button{flex:1;min-height:44px;padding:0 12px;border:0;border-radius:11px;font:700 15px 'Pretendard',sans-serif;cursor:pointer;transition:.2s}.dialog-button.primary{color:#fff;background:#7056bd}.dialog-button.secondary{color:#55418f;background:#eee9fa}.dialog-button.danger{color:#fff;background:#d65e72}.dialog-button:hover{filter:brightness(.95)}.ranking-list{margin-top:18px;text-align:left}.ranking-row{display:flex;align-items:center;gap:10px;padding:12px 10px;border-bottom:1px solid #eeeaf5;border-radius:8px}.ranking-row:first-child{background:#fff8e6}.ranking-number{width:30px;color:#8068cb;font:700 19px 'Pretendard',sans-serif;text-align:center}.ranking-name{flex:1;min-width:0;overflow:hidden;color:#383047;font-size:14px;font-weight:700;text-align:left;text-overflow:ellipsis;white-space:nowrap}.ranking-score{color:#7056bd;font:700 19px 'Pretendard',sans-serif;white-space:nowrap}.ranking-date{color:#9992a7;font-size:10px}.admin-record-note{display:block;margin-top:3px;color:#9b83c5;font-size:9px;font-weight:500;line-height:1.3;white-space:normal}.empty-ranking{padding:30px 10px;color:#9992a7;font-size:13px}.ranking-footer{margin-top:18px;display:flex;gap:9px}.stop-dialog{width:min(92%,380px);margin:auto;padding:25px 22px;border:0;border-radius:22px;color:#29243a;background:#fff;box-shadow:0 15px 60px rgba(30,20,60,.25);text-align:center;font-family:'Pretendard',sans-serif}.stop-dialog h2{margin-bottom:10px;color:#55418f;font:800 25px 'Pretendard',sans-serif}.stop-dialog p{color:#777087;font-size:13px;line-height:1.6}.stop-dialog-actions{display:flex;gap:9px;margin-top:20px}.stop-dialog-actions button{flex:1;min-height:44px;border:0;border-radius:11px;font:700 15px 'Pretendard',sans-serif;cursor:pointer}#cancelStopButton{color:#55418f;background:#eee9fa}#confirmStopButton{color:#fff;background:#d65e72}.admin-overlay{position:fixed;inset:0;z-index:10000;background:rgba(20,18,35,.72);display:none;align-items:center;justify-content:center;padding:16px}.admin-overlay.show{display:flex}.admin-panel{width:min(440px,100%);max-height:min(85vh,760px);overflow:auto;background:#fff;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0005;color:#29243b}.admin-panel h2{margin:0 0 8px;font-size:22px}.admin-panel p{margin:0 0 16px;color:#777}.admin-panel input{width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:11px;padding:12px;margin:5px 0 10px;font:inherit}.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.admin-actions button,.admin-row button{border:0;border-radius:10px;padding:10px 13px;font:inherit;cursor:pointer;background:#eee}.admin-actions .primary{background:#6d5ce8;color:white}.admin-list{display:grid;gap:8px;margin-top:16px}.admin-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px;background:#f7f6fb;border-radius:12px}.admin-row span{min-width:0;overflow-wrap:anywhere}.admin-row button{padding:7px 9px}.admin-hidden{display:none!important}.admin-error{color:#c33!important;min-height:1.2em;margin:0 0 8px!important}button{-webkit-tap-highlight-color:transparent;touch-action:manipulation}button:focus{outline:none;box-shadow:none}button:focus-visible{outline:2px solid #9a86e8;outline-offset:3px}@media(hover:none) and (pointer:coarse){button:focus-visible{outline:none;box-shadow:none}}#resetConfirmDialog{width:min(92%,410px)}body.pseudo-fullscreen{padding:0!important;min-height:100vh;min-height:100svh;justify-content:center;background:#f7f4ff}body.pseudo-fullscreen .app{width:100%;max-width:none;min-height:100vh;min-height:100svh;padding:clamp(14px,3vw,36px)}@media(max-width:600px){body{justify-content:flex-start;padding:max(10px,env(safe-area-inset-top)) 10px max(14px,env(safe-area-inset-bottom))}.app{width:100%;min-height:calc(100svh - max(10px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)));padding:18px 13px 20px;display:flex;flex-direction:column;justify-content:center}.topline{margin-bottom:18px;gap:8px}.brand{gap:7px;font-size:18px}.brand-mark{width:30px;height:30px;border-radius:9px}.sound-button,.record-button,.fullscreen-button{min-height:40px;padding:0 10px;font-size:11px}.top-actions{gap:5px}h1{font-size:clamp(27px,8vw,35px)}.subtitle{font-size:13px}.counter{margin:19px auto 0;padding:10px 17px}#bestRecord{font-size:20px}.challenge-panel{gap:8px}.challenge-info{padding:9px 11px;gap:9px}.challenge-stat strong{font-size:18px}#startGameButton{min-height:40px;padding:0 14px;font-size:14px}.page{height:clamp(230px,39svh,330px);min-height:0}.key{width:min(60.8vw,232px,27.2svh);height:min(60.8vw,232px,27.2svh)}.key img{transform:scale(1.65)}.key.key23 img{transform:scale(1.3)}.navigation{gap:16px;margin-top:0}.nav-arrow{width:42px;height:42px;font-size:22px}.dot{width:9px;height:9px;padding:0}.dot.active{width:25px}.hint{margin-top:14px;font-size:11px;line-height:1.5}.footer{margin-top:18px;font-size:10px}}@media(max-width:360px){.app{padding-left:10px;padding-right:10px}.brand{font-size:16px}.sound-button,.record-button,.fullscreen-button{padding:0 8px;font-size:10px}.page{height:235px}.key{width:72vw;height:72vw}.hint{max-width:260px;margin-left:auto;margin-right:auto}}@media(max-height:680px) and (max-width:600px){.app{justify-content:flex-start}.topline{margin-bottom:12px}.counter{margin-top:12px}.page{height:220px}.hint{margin-top:8px}.footer{margin-top:10px}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}*,*::before,*::after{font-family:'Jua',sans-serif!important;font-weight:400!important}</style></head><body><div id="background" aria-hidden="true"></div><main class="app"><header class="topline"><div class="brand"><span class="brand-mark">⌨</span>KEYCAP PLAY</div><div class="top-actions"><button class="record-button" id="rankingButton" type="button">🏆 기록</button><button class="record-button fullscreen-button" id="fullscreenButton" type="button" aria-label="전체 화면으로 보기" aria-pressed="false" title="전체 화면">⛶ 전체 화면</button><button class="sound-button" id="soundButton" type="button" aria-pressed="false"><span id="soundIcon">♫</span><span id="soundText">배경음악 켜기</span></button></div></header><section><h1>오늘의 키캡 놀이터</h1><p class="subtitle">마음에 드는 키캡을 톡톡 눌러보세요!</p><div class="counter" aria-live="polite"><span class="counter-label">🏆 역대 1등</span><span id="bestRecord">아직 기록이 없습니다</span></div><div class="challenge-panel"><div class="challenge-info"><div class="challenge-stat"><span>남은 시간</span><strong id="timeLeft">15.0초</strong></div><div class="challenge-divider"></div><div class="challenge-stat"><span>게임 점수</span><strong id="gameScore">0</strong></div></div><button id="startGameButton" type="button">15초 게임 시작</button></div><p class="challenge-message" id="challengeMessage" aria-live="polite">15초 동안 키캡을 최대한 많이 눌러보세요!</p></section><section class="slider" aria-label="키캡 선택"><div class="pages"><div class="page"><div class="key" data-key="1" role="button" tabindex="0" aria-label="첫 번째 키캡"><img src="https://hakgeo212543-hub.github.io/keycap2/spike.png" alt="스파이크 키캡"></div></div><div class="page"><div class="key key23" data-key="2" data-animation="2" role="button" tabindex="0" aria-label="두 번째 천사 키캡"><img src="https://hakgeo212543-hub.github.io/keycap2/angel_01_535x466.png" alt="천사 키캡"></div></div><div class="page"><div class="key key23" data-key="3" data-animation="3" role="button" tabindex="0" aria-label="세 번째 악마 키캡"><img src="https://hakgeo212543-hub.github.io/keycap2/devil_01_535x466.png" alt="악마 키캡"></div></div></div></section><nav class="navigation" aria-label="키캡 페이지 이동"><button class="nav-arrow" id="prevButton" type="button" aria-label="이전 키캡">‹</button><div class="dots"><button class="dot active" type="button" aria-label="첫 번째 키캡" data-page="0"></button><button class="dot" type="button" aria-label="두 번째 키캡" data-page="1"></button><button class="dot" type="button" aria-label="세 번째 키캡" data-page="2"></button></div><button class="nav-arrow" id="nextButton" type="button" aria-label="다음 키캡">›</button></nav><p class="hint">키캡을 누르거나 좌우로 밀어서 다른 키캡을 만나보세요</p><footer class="footer">A LITTLE KEYCAP, A LOT OF FUN ✦</footer></main><dialog class="game-dialog" id="resultDialog"><h2 class="dialog-title">🎉 게임 종료!</h2><p class="dialog-description">15초 동안 정말 수고했어요!<br>이름을 입력하고 기록을 남겨보세요.</p><div class="result-score"><span id="finalScore">0</span><small>회</small></div><form id="nameForm"><input class="name-input" id="playerName" type="text" maxlength="12" placeholder="이름을 입력하세요 (최대 12자)" autocomplete="off"><div class="dialog-actions"><button class="dialog-button secondary" id="skipSaveButton" type="button">기록 안 하기</button><button class="dialog-button primary" id="saveRecordButton" type="button">기록 저장</button></div></form></dialog><dialog class="stop-dialog" id="stopConfirmDialog"><h2>게임을 중단할까요?</h2><p>현재 진행 중인 게임은 종료됩니다.<br>진행 중인 점수는 저장되지 않습니다.</p><div class="stop-dialog-actions"><button id="cancelStopButton" type="button">계속하기</button><button id="confirmStopButton" type="button">게임 중단</button></div></dialog><dialog class="game-dialog" id="rankingDialog"><h2 class="dialog-title">🏆 TOP RANKING</h2><p class="dialog-description">15초 게임 최고 기록 순위표</p><div class="ranking-list" id="rankingList"></div><div class="ranking-footer"><button class="dialog-button" id="adminButton" type="button">🔐 관리자</button><button class="dialog-button danger" id="resetRecordsButton" type="button">기록 초기화</button><button class="dialog-button secondary" id="closeRankingButton" type="button">닫기</button></div></dialog><dialog class="game-dialog" id="resetConfirmDialog"><h2 class="dialog-title">기록을 초기화할까요?</h2><p class="dialog-description">저장된 모든 게임 기록이 삭제됩니다.<br>삭제한 기록은 복구할 수 없습니다.</p><div class="dialog-actions"><button class="dialog-button secondary" id="cancelResetButton" type="button">취소</button><button class="dialog-button danger" id="confirmResetButton" type="button">모두 초기화</button></div></dialog><div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle"><div class="admin-panel"><h2 id="adminTitle">🔐 관리자 기록 관리</h2><p id="adminIntro">관리자 비밀번호를 입력하세요.</p><p class="password-tip" id="passwordTip" hidden style="margin:6px 0 14px;color:#786b91;font-size:.9em">보안을 위해 기본 비밀번호는 로그인 후 변경하는 것을 권장합니다.</p><div id="adminLogin"><label for="adminPassword">비밀번호</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="비밀번호 입력"><p class="admin-error" id="adminError"></p><div class="admin-actions"><button class="primary" id="adminLoginSubmit" type="button">로그인</button><button id="adminCloseLogin" type="button">닫기</button></div></div><div id="adminManager" class="admin-hidden"><section style="margin:0 0 18px;padding:12px;border:1px solid #e7e3f2;border-radius:14px;background:#faf9ff"><strong>🔑 관리자 비밀번호 변경</strong><label for="adminNewPassword" style="display:block;margin-top:10px">새 비밀번호</label><input id="adminNewPassword" type="password" autocomplete="new-password" placeholder="새 비밀번호 (4자 이상)"><label for="adminConfirmPassword">새 비밀번호 확인</label><input id="adminConfirmPassword" type="password" autocomplete="new-password" placeholder="새 비밀번호 다시 입력"><div class="admin-actions"><button class="primary" id="adminChangePassword" type="button">비밀번호 변경</button></div><p class="admin-error" id="adminPasswordMessage" aria-live="polite"></p></section><label for="adminName">닉네임</label><input id="adminName" maxlength="24" placeholder="닉네임"><label for="adminScore">점수 (회)</label><input id="adminScore" type="number" min="0" max="999999" step="1" placeholder="점수"><div class="admin-actions"><button class="primary" id="adminSaveRecord" type="button">기록 추가</button><button id="adminLogout" type="button">로그아웃</button><button id="adminClose" type="button">닫기</button></div><div class="admin-list" id="adminRecordList"></div></div></div></div><script>
 "use strict";
 const GITHUB="https://hakgeo212543-hub.github.io/keycap2";
 const ASSETS={bgm:`${GITHUB}/bgm.mp3`,crack:`${GITHUB}/cr.mp3`,click:`${GITHUB}/click_s.wav`,particle:`${GITHUB}/blood.png`};
 const bgm=new Audio(ASSETS.bgm);bgm.loop=true;bgm.preload="auto";
 let bgmOn=false,currentPage=0,swipeStart=null;
 const GAME_DURATION=15000,STORAGE_KEY="BEMADE_KEYCAP_RANKING_V1";
-let challengeActive=false,challengeStartTotal=0,challengeEndTime=0,challengeTimer=null,pendingScore=0,total=0;
-const pages=document.querySelector(".pages"),slider=document.querySelector(".slider"),background=document.getElementById("background");
-const soundButton=document.getElementById("soundButton"),soundIcon=document.getElementById("soundIcon"),soundText=document.getElementById("soundText");
-const fullscreenButton=document.getElementById("fullscreenButton");
-const prevButton=document.getElementById("prevButton"),nextButton=document.getElementById("nextButton");
-const dots=Array.from(document.querySelectorAll(".dot")),keys=Array.from(document.querySelectorAll(".key"));
-const startGameButton=document.getElementById("startGameButton"),timeLeftDisplay=document.getElementById("timeLeft"),gameScoreDisplay=document.getElementById("gameScore"),challengeMessage=document.getElementById("challengeMessage");
-const rankingButton=document.getElementById("rankingButton"),rankingDialog=document.getElementById("rankingDialog"),rankingList=document.getElementById("rankingList");
-const resultDialog=document.getElementById("resultDialog"),finalScore=document.getElementById("finalScore"),playerName=document.getElementById("playerName");
-const saveRecordButton=document.getElementById("saveRecordButton"),resetRecordsButton=document.getElementById("resetRecordsButton"),closeRankingButton=document.getElementById("closeRankingButton"),skipSaveButton=document.getElementById("skipSaveButton");
-const bestRecordDisplay=document.getElementById("bestRecord");
+let challengeActive=false,challengeStartTotal=0,challengeEndTime=0,challengeTimer=null,pendingScore=0,total=0,pausedRemainingTime=0;
+const $=id=>document.getElementById(id);
+const pages=document.querySelector(".pages"),slider=document.querySelector(".slider"),background=$("background");
+const soundButton=$("soundButton"),soundIcon=$("soundIcon"),soundText=$("soundText"),fullscreenButton=$("fullscreenButton");
+const prevButton=$("prevButton"),nextButton=$("nextButton"),dots=Array.from(document.querySelectorAll(".dot")),keys=Array.from(document.querySelectorAll(".key"));
+const startGameButton=$("startGameButton"),timeLeftDisplay=$("timeLeft"),gameScoreDisplay=$("gameScore"),challengeMessage=$("challengeMessage");
+const rankingButton=$("rankingButton"),rankingDialog=$("rankingDialog"),rankingList=$("rankingList"),resultDialog=$("resultDialog"),finalScore=$("finalScore"),playerName=$("playerName");
+const saveRecordButton=$("saveRecordButton"),resetRecordsButton=$("resetRecordsButton"),closeRankingButton=$("closeRankingButton"),skipSaveButton=$("skipSaveButton"),bestRecordDisplay=$("bestRecord");
+const stopConfirmDialog=$("stopConfirmDialog"),cancelStopButton=$("cancelStopButton"),confirmStopButton=$("confirmStopButton");
 const backgrounds=[`${GITHUB}/r_b.png`,`${GITHUB}/b_r.png`,`${GITHUB}/r_b.png`];
 const animations={2:Array.from({length:6},(_,i)=>`${GITHUB}/angel_0${i+1}_535x466.png`),3:Array.from({length:6},(_,i)=>`${GITHUB}/devil_0${i+1}_535x466.png`)};
 function preloadImages(sources){sources.forEach(src=>{const image=new Image();image.decoding="async";image.src=src})}
 preloadImages([...new Set([...backgrounds,ASSETS.particle,...Object.values(animations).flat()])]);
-function playOneShot(src,volume=1){const sound=new Audio(src);sound.volume=volume;sound.preload="auto";sound.play().catch(error=>console.warn("효과음을 재생할 수 없습니다.",error));return sound}
+const soundPools=new Map();
+function playOneShot(src,volume=1){
+let pool=soundPools.get(src);
+if(!pool){pool=Array.from({length:6},()=>{const audio=new Audio(src);audio.preload="auto";return audio});soundPools.set(src,pool)}
+const sound=pool.find(audio=>audio.paused||audio.ended)||pool[0];
+sound.pause();sound.currentTime=0;sound.volume=volume;
+sound.play().catch(error=>console.warn("효과음을 재생할 수 없습니다.",error));
+return sound;
+}
 function stopSound(sound){if(!sound)return;sound.pause();sound.currentTime=0}
-function updatePage(){document.body.classList.toggle("light-page",currentPage===1);pages.style.transform=`translate3d(-${currentPage*100}%,0,0)`;background.style.backgroundImage=`url("${backgrounds[currentPage]}")`;dots.forEach((dot,index)=>{const active=index===currentPage;dot.classList.toggle("active",active);dot.setAttribute("aria-current",active?"page":"false")});prevButton.disabled=currentPage===0;nextButton.disabled=currentPage===backgrounds.length-1}
+function updatePage(){
+document.body.classList.toggle("light-page",currentPage===1);pages.style.transform=`translate3d(-${currentPage*100}%,0,0)`;background.style.backgroundImage=`url("${backgrounds[currentPage]}")`;
+dots.forEach((dot,index)=>{const active=index===currentPage;dot.classList.toggle("active",active);dot.setAttribute("aria-current",active?"page":"false")});
+prevButton.disabled=currentPage===0;nextButton.disabled=currentPage===backgrounds.length-1;
+}
 function goToPage(page){const nextPage=Math.max(0,Math.min(backgrounds.length-1,page));if(nextPage===currentPage)return;currentPage=nextPage;updatePage()}
-prevButton.addEventListener("click",()=>goToPage(currentPage-1));nextButton.addEventListener("click",()=>goToPage(currentPage+1));
-dots.forEach(dot=>dot.addEventListener("click",()=>goToPage(Number(dot.dataset.page))));
+prevButton.addEventListener("click",()=>goToPage(currentPage-1));nextButton.addEventListener("click",()=>goToPage(currentPage+1));dots.forEach(dot=>dot.addEventListener("click",()=>goToPage(Number(dot.dataset.page))));
 function updateFullscreenButton(){
- const isFullscreen=!!document.fullscreenElement;
- fullscreenButton.textContent=isFullscreen?"⛶ 전체 화면 종료":"⛶ 전체 화면";
- fullscreenButton.setAttribute("aria-label",isFullscreen?"전체 화면 종료":"전체 화면으로 보기");
- fullscreenButton.setAttribute("aria-pressed",String(isFullscreen));
- fullscreenButton.title=isFullscreen?"전체 화면 종료":"전체 화면";
+const isFullscreen=!!document.fullscreenElement||document.body.classList.contains("pseudo-fullscreen");
+fullscreenButton.textContent=isFullscreen?"⛶ 전체 화면 종료":"⛶ 전체 화면";
+fullscreenButton.setAttribute("aria-label",isFullscreen?"전체 화면 종료":"전체 화면으로 보기");
+fullscreenButton.setAttribute("aria-pressed",String(isFullscreen));
+fullscreenButton.title=isFullscreen?"전체 화면 종료":"전체 화면";
 }
 fullscreenButton.addEventListener("click",async()=>{
- try{
-  if(document.fullscreenElement){
-   await document.exitFullscreen();
-  }else if(document.documentElement.requestFullscreen){
-   await document.documentElement.requestFullscreen();
-  }else{
-   alert("현재 브라우저에서는 전체 화면 기능을 지원하지 않습니다.");
-  }
- }catch(error){
-  console.warn("전체 화면 전환에 실패했습니다.",error);
-  alert("전체 화면으로 전환할 수 없습니다. 브라우저 설정을 확인해주세요.");
- }
+try{
+if(document.fullscreenElement){await document.exitFullscreen();return}
+if(document.body.classList.contains("pseudo-fullscreen")){document.body.classList.remove("pseudo-fullscreen");updateFullscreenButton();return}
+const targets=[document.documentElement,document.querySelector(".app"),document.body];
+const target=targets.find(element=>element&&typeof element.requestFullscreen==="function");
+if(target){try{await target.requestFullscreen();return}catch(error){console.warn("기본 전체 화면 전환 실패, 화면 맞춤 모드로 전환합니다.",error)}}
+document.body.classList.add("pseudo-fullscreen");updateFullscreenButton();
+}catch(error){
+console.warn("전체 화면 전환 실패:",error);updateFullscreenButton();
+alert("전체 화면으로 전환할 수 없습니다. 브라우저의 전체 화면 권한을 확인해주세요.");
+}
 });
 document.addEventListener("fullscreenchange",updateFullscreenButton);
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&document.body.classList.contains("pseudo-fullscreen")){document.body.classList.remove("pseudo-fullscreen");updateFullscreenButton()}});
+document.addEventListener("fullscreenerror",updateFullscreenButton);
 updateFullscreenButton();
-soundButton.addEventListener("click",async()=>{try{if(bgmOn){bgm.pause();bgmOn=false}else{await bgm.play();bgmOn=true}soundButton.setAttribute("aria-pressed",String(bgmOn));soundIcon.textContent=bgmOn?"♫":"♪";soundText.textContent=bgmOn?"배경음악 끄기":"배경음악 켜기"}catch(error){bgmOn=false;soundButton.setAttribute("aria-pressed","false");soundIcon.textContent="♪";soundText.textContent="배경음악 켜기";console.warn("배경음악을 재생할 수 없습니다.",error)}});
-function playKeyAnimation(key){const frames=animations[key.dataset.animation];if(!frames)return;const image=key.querySelector("img"),token=(key._animationToken||0)+1;key._animationToken=token;clearTimeout(key._animationTimer);let frameIndex=0;function showNextFrame(){if(!key._isActive||key._animationToken!==token)return;image.src=frames[frameIndex++];if(frameIndex<frames.length)key._animationTimer=setTimeout(showNextFrame,80)}showNextFrame()}
+soundButton.addEventListener("click",async()=>{
+try{if(bgmOn){bgm.pause();bgmOn=false}else{await bgm.play();bgmOn=true}
+soundButton.setAttribute("aria-pressed",String(bgmOn));soundIcon.textContent=bgmOn?"♫":"♪";soundText.textContent=bgmOn?"배경음악 끄기":"배경음악 켜기";
+}catch(error){bgmOn=false;soundButton.setAttribute("aria-pressed","false");soundIcon.textContent="♪";soundText.textContent="배경음악 켜기";console.warn("배경음악을 재생할 수 없습니다.",error)}
+});
+function playKeyAnimation(key){
+const frames=animations[key.dataset.animation];if(!frames)return;const image=key.querySelector("img"),token=(key._animationToken||0)+1;key._animationToken=token;clearTimeout(key._animationTimer);let frameIndex=0;
+function showNextFrame(){if(!key._isActive||key._animationToken!==token)return;image.src=frames[frameIndex++];if(frameIndex<frames.length)key._animationTimer=setTimeout(showNextFrame,80)}showNextFrame();
+}
 function stopKeyAnimation(key){key._animationToken=(key._animationToken||0)+1;clearTimeout(key._animationTimer);const image=key.querySelector("img");if(image&&key._baseImageSrc)image.src=key._baseImageSrc;key.classList.remove("pressed")}
 function removeParticle(key,particle){if(particle._rafId)cancelAnimationFrame(particle._rafId);key._particles.delete(particle);particle.remove()}
-function spawnParticle(key){if(key._particles.size>=24)removeParticle(key,key._particles.values().next().value);const particle=document.createElement("img");particle.className="particle";particle.src=ASSETS.particle;particle.alt="";const size=8+Math.random()*18,centerX=key.clientWidth/2,centerY=key.clientHeight/2;let x=centerX-size/2,y=centerY-size/2;particle.style.width=`${size}px`;particle.style.height=`${size}px`;particle.style.left=`${x}px`;particle.style.top=`${y}px`;key.appendChild(particle);key._particles.add(particle);const angle=(-120+Math.random()*60)*Math.PI/180;let vx=Math.cos(angle)*(10+Math.random()*8),vy=Math.sin(angle)*(10+Math.random()*8);const gravity=.65;function updateParticle(){if(!particle.isConnected){key._particles.delete(particle);return}x+=vx;y+=vy;vy+=gravity;particle.style.transform=`translate(${x-(centerX-size/2)}px,${y-(centerY-size/2)}px) rotate(${Math.atan2(vy,vx)*180/Math.PI-90}deg)`;particle.style.opacity=String(Math.max(0,1-y/600));if(y<700&&x>-300&&x<700)particle._rafId=requestAnimationFrame(updateParticle);else removeParticle(key,particle)}particle._rafId=requestAnimationFrame(updateParticle)}
+function spawnParticle(key){
+if(key._particles.size>=24)removeParticle(key,key._particles.values().next().value);
+const particle=document.createElement("img");particle.className="particle";particle.src=ASSETS.particle;particle.alt="";
+const size=8+Math.random()*12,centerX=key.clientWidth/2,centerY=key.clientHeight/2;let x=centerX-size/2,y=centerY-size/2;
+particle.style.width=`${size}px`;particle.style.height=`${size}px`;particle.style.left=`${x}px`;particle.style.top=`${y}px`;key.appendChild(particle);key._particles.add(particle);
+const angle=(-120+Math.random()*60)*Math.PI/180;let vx=Math.cos(angle)*(10+Math.random()*8),vy=Math.sin(angle)*(10+Math.random()*8);const gravity=.65;
+let previousTime=0;
+function updateParticle(timestamp){
+if(!particle.isConnected){key._particles.delete(particle);return}
+const delta=Math.min((timestamp-previousTime)/16.67||1,2);previousTime=timestamp;
+x+=vx*delta;y+=vy*delta;vy+=gravity*delta;
+particle.style.transform=`translate(${x-(centerX-size/2)}px,${y-(centerY-size/2)}px) rotate(${Math.atan2(vy,vx)*180/Math.PI-90}deg)`;
+particle.style.opacity=String(Math.max(0,1-y/600));
+if(y<700&&x>-300&&x<700)particle._rafId=requestAnimationFrame(updateParticle);
+else removeParticle(key,particle);
+}
+particle._rafId=requestAnimationFrame(updateParticle);
+}
 function getChallengeScore(){return Math.max(0,total-challengeStartTotal)}
 function updateChallengeDisplay(){timeLeftDisplay.textContent="15.0초";gameScoreDisplay.textContent="0"}
 function updateGameTimer(){if(!challengeActive)return;const remaining=Math.max(0,challengeEndTime-Date.now());timeLeftDisplay.textContent=(remaining/1000).toFixed(1)+"초";gameScoreDisplay.textContent=getChallengeScore().toLocaleString("ko-KR");if(remaining<=0)finishChallenge()}
-function startChallenge(){if(challengeActive||resultDialog.open)return;challengeActive=true;challengeStartTotal=total;challengeEndTime=Date.now()+GAME_DURATION;startGameButton.disabled=true;startGameButton.textContent="게임 진행 중...";challengeMessage.textContent="🔥 집중하세요! 15초 동안 최대한 많이 누르세요!";gameScoreDisplay.textContent="0";updateGameTimer();challengeTimer=setInterval(updateGameTimer,50)}
-function finishChallenge(){if(!challengeActive)return;challengeActive=false;clearInterval(challengeTimer);challengeTimer=null;pendingScore=getChallengeScore();timeLeftDisplay.textContent="0.0초";gameScoreDisplay.textContent=pendingScore.toLocaleString("ko-KR");startGameButton.disabled=false;startGameButton.textContent="다시 도전하기";challengeMessage.textContent="게임 종료! 이름을 입력하고 기록을 남겨보세요.";keys.forEach(key=>{key._activePointers.clear();key._keyboardDown=false;syncKeyInput(key)});finalScore.textContent=pendingScore.toLocaleString("ko-KR");playerName.value="";resultDialog.showModal();setTimeout(()=>playerName.focus(),100)}
-startGameButton.addEventListener("click",startChallenge);
-function getRecords(){try{const saved=localStorage.getItem(STORAGE_KEY);if(!saved)return[];const records=JSON.parse(saved);if(!Array.isArray(records))return[];return records.filter(record=>record&&typeof record.name==="string"&&Number.isFinite(record.score)&&record.score>=0)}catch(error){console.error("기록을 불러올 수 없습니다.",error);return[]}}
-function saveRecords(records){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(records));return true}catch(error){console.error("기록 저장에 실패했습니다.",error);alert("기록 저장에 실패했습니다. 브라우저 저장 공간을 확인해주세요.");return false}}
-function sortRecords(records){return records.sort((a,b)=>b.score-a.score||a.date-b.date)}
+function resetChallengeButton(){startGameButton.disabled=false;startGameButton.textContent="다시 도전하기"}
+function releaseAllKeys(){keys.forEach(key=>{key._activePointers.clear();key._keyboardDown=false;syncKeyInput(key)})}
+function startChallenge(){
+if(challengeActive||resultDialog.open||stopConfirmDialog.open)return;
+challengeActive=true;challengeStartTotal=total;challengeEndTime=Date.now()+GAME_DURATION;startGameButton.disabled=false;startGameButton.textContent="게임 중단";
+challengeMessage.textContent="🔥 집중하세요! 15초 동안 최대한 많이 누르세요!";gameScoreDisplay.textContent="0";updateGameTimer();challengeTimer=setInterval(updateGameTimer,100);
+}
+function stopChallenge(){
+if(!challengeActive)return;challengeActive=false;clearInterval(challengeTimer);challengeTimer=null;pausedRemainingTime=0;pendingScore=0;
+timeLeftDisplay.textContent="15.0초";gameScoreDisplay.textContent="0";resetChallengeButton();challengeMessage.textContent="게임이 중단되었습니다. 다시 도전해보세요!";releaseAllKeys();
+}
+function finishChallenge(){
+if(!challengeActive)return;challengeActive=false;clearInterval(challengeTimer);challengeTimer=null;pendingScore=getChallengeScore();
+timeLeftDisplay.textContent="0.0초";gameScoreDisplay.textContent=pendingScore.toLocaleString("ko-KR");resetChallengeButton();challengeMessage.textContent="게임 종료! 이름을 입력하고 기록을 남겨보세요!";
+releaseAllKeys();finalScore.textContent=pendingScore.toLocaleString("ko-KR");playerName.value="";resultDialog.showModal();setTimeout(()=>playerName.focus(),100);
+}
+function confirmStopChallenge(){
+if(!challengeActive||stopConfirmDialog.open)return;pausedRemainingTime=Math.max(0,challengeEndTime-Date.now());clearInterval(challengeTimer);challengeTimer=null;
+timeLeftDisplay.textContent=(pausedRemainingTime/1000).toFixed(1)+"초";gameScoreDisplay.textContent=getChallengeScore().toLocaleString("ko-KR");stopConfirmDialog.showModal();
+}
+function resumeChallenge(){
+if(!challengeActive)return;if(stopConfirmDialog.open)stopConfirmDialog.close();
+if(pausedRemainingTime<=0){pausedRemainingTime=0;finishChallenge();return}
+challengeEndTime=Date.now()+pausedRemainingTime;pausedRemainingTime=0;updateGameTimer();if(challengeActive)challengeTimer=setInterval(updateGameTimer,100);
+}
+cancelStopButton.addEventListener("click",resumeChallenge);
+confirmStopButton.addEventListener("click",()=>{if(!challengeActive){stopConfirmDialog.close();return}stopConfirmDialog.close();stopChallenge()});
+stopConfirmDialog.addEventListener("cancel",event=>{event.preventDefault();resumeChallenge()});
+startGameButton.addEventListener("click",()=>{if(challengeActive)confirmStopChallenge();else startChallenge()});
+function getRecords(){
+try{const saved=localStorage.getItem(STORAGE_KEY);if(!saved)return[];const records=JSON.parse(saved);if(!Array.isArray(records))return[];return records.filter(record=>record&&typeof record.name==="string"&&Number.isFinite(record.score)&&record.score>=0)}
+catch(error){console.error("기록을 불러올 수 없습니다.",error);return[]}
+}
+function saveRecords(records){
+try{localStorage.setItem(STORAGE_KEY,JSON.stringify(records));return true}
+catch(error){console.error("기록 저장에 실패했습니다.",error);alert("기록 저장에 실패했습니다. 브라우저 저장 공간을 확인해주세요.");return false}
+}
+function sortRecords(records){return[...records].sort((a,b)=>b.score-a.score||a.date-b.date)}
 function updateBestRecord(){const best=sortRecords(getRecords())[0];bestRecordDisplay.textContent=best?`${best.name} · ${best.score.toLocaleString("ko-KR")}회`:"아직 기록이 없습니다"}
-function savePlayerRecord(name,score){const records=getRecords();records.push({name,score,date:Date.now()});sortRecords(records);return saveRecords(records.slice(0,100))}
-saveRecordButton.addEventListener("click",()=>{const name=playerName.value.trim();if(!name){alert("이름을 입력해주세요.");playerName.focus();return}if(!Number.isFinite(pendingScore)){alert("기록 점수가 올바르지 않습니다.");return}const saved=savePlayerRecord(name,pendingScore);if(!saved)return;updateBestRecord();resultDialog.close();challengeMessage.textContent=`${name}님의 ${pendingScore}회 기록이 저장되었습니다!`;pendingScore=0});
+function savePlayerRecord(name,score){const records=getRecords();records.push({name,score,date:Date.now()});return saveRecords(sortRecords(records).slice(0,100))}
+saveRecordButton.addEventListener("click",()=>{
+const name=playerName.value.trim();if(!name){alert("이름을 입력해주세요.");playerName.focus();return}if(!Number.isFinite(pendingScore)){alert("기록 점수가 올바르지 않습니다.");return}
+if(!savePlayerRecord(name,pendingScore))return;updateBestRecord();resultDialog.close();challengeMessage.textContent=`${name}님의 ${pendingScore}회 기록이 저장되었습니다!`;pendingScore=0;
+});
 playerName.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();saveRecordButton.click()}});
 skipSaveButton.addEventListener("click",()=>{resultDialog.close();challengeMessage.textContent="기록을 저장하지 않았습니다. 다시 도전해보세요!";pendingScore=0});
-function renderRanking(){const records=sortRecords(getRecords());rankingList.innerHTML="";if(records.length===0){const empty=document.createElement("div");empty.className="empty-ranking";empty.textContent="아직 기록이 없습니다. 첫 번째 기록의 주인공이 되어보세요!";rankingList.appendChild(empty);return}records.slice(0,20).forEach((record,index)=>{const row=document.createElement("div");row.className="ranking-row";const number=document.createElement("span");number.className="ranking-number";number.textContent=index===0?"🥇":index===1?"🥈":index===2?"🥉":`${index+1}`;const name=document.createElement("span");name.className="ranking-name";name.textContent=record.name;if(record.admin===true){const note=document.createElement("small");note.className="admin-record-note";note.textContent="관리자 모드로 추가된 기록입니다";name.appendChild(note)}const score=document.createElement("span");score.className="ranking-score";score.textContent=`${record.score}회`;const info=document.createElement("div");info.style.display="flex";info.style.flexDirection="column";info.style.alignItems="flex-end";info.style.gap="3px";const date=document.createElement("span");date.className="ranking-date";date.textContent=new Date(record.date).toLocaleDateString("ko-KR");info.append(score,date);row.append(number,name,info);rankingList.appendChild(row)})}
-rankingButton.addEventListener("click",()=>{renderRanking();rankingDialog.showModal()});
-closeRankingButton.addEventListener("click",()=>rankingDialog.close());
-resetRecordsButton.addEventListener("click",()=>{if(!confirm("정말 모든 게임 기록을 초기화할까요?\n초기화한 기록은 복구할 수 없습니다."))return;if(saveRecords([])){renderRanking();updateBestRecord();alert("모든 기록이 초기화되었습니다.")}});
-function pressKey(key){if(key._isActive)return;if(challengeActive&&Date.now()>=challengeEndTime)finishChallenge();key._isActive=true;total++;key.classList.add("pressed");playKeyAnimation(key);if(challengeActive)gameScoreDisplay.textContent=getChallengeScore().toLocaleString("ko-KR");key._activeSound=key.dataset.key==="1"?(spawnParticle(key),playOneShot(ASSETS.click)):playOneShot(ASSETS.crack)}
+function renderRanking(){
+const records=sortRecords(getRecords());rankingList.replaceChildren();
+if(records.length===0){const empty=document.createElement("div");empty.className="empty-ranking";empty.textContent="아직 기록이 없습니다. 첫 번째 기록의 주인공이 되어보세요!";rankingList.appendChild(empty);return}
+const fragment=document.createDocumentFragment();
+records.slice(0,20).forEach((record,index)=>{
+const row=document.createElement("div");row.className="ranking-row";const number=document.createElement("span");number.className="ranking-number";number.textContent=index===0?"🥇":index===1?"🥈":index===2?"🥉":`${index+1}`;
+const name=document.createElement("span");name.className="ranking-name";name.textContent=record.name;
+if(record.admin===true){const note=document.createElement("small");note.className="admin-record-note";note.textContent="관리자 모드로 추가된 기록입니다";name.appendChild(note)}
+if(record.adminEdited===true){const note=document.createElement("small");note.className="admin-record-note";note.textContent="관리자에 의해 수정된 기록입니다";name.appendChild(note)}
+const score=document.createElement("span");score.className="ranking-score";score.textContent=`${record.score}회`;const info=document.createElement("div");info.style.display="flex";info.style.flexDirection="column";info.style.alignItems="flex-end";info.style.gap="3px";
+const date=document.createElement("span");date.className="ranking-date";date.textContent=new Date(record.date).toLocaleDateString("ko-KR");info.append(score,date);row.append(number,name,info);fragment.appendChild(row);
+});
+rankingList.appendChild(fragment);
+}
+rankingButton.addEventListener("click",()=>{renderRanking();rankingDialog.showModal()});closeRankingButton.addEventListener("click",()=>rankingDialog.close());
+const resetConfirmDialog=document.getElementById("resetConfirmDialog");
+const cancelResetButton=document.getElementById("cancelResetButton");
+const confirmResetButton=document.getElementById("confirmResetButton");
+resetRecordsButton.addEventListener("click",()=>resetConfirmDialog.showModal());
+cancelResetButton.addEventListener("click",()=>resetConfirmDialog.close());
+resetConfirmDialog.addEventListener("cancel",event=>{event.preventDefault();resetConfirmDialog.close()});
+confirmResetButton.addEventListener("click",()=>{
+try{
+localStorage.removeItem(STORAGE_KEY);
+if(localStorage.getItem(STORAGE_KEY)!==null)throw new Error("기록 데이터 초기화 실패");
+if(localStorage.getItem(STORAGE_KEY)!==null)throw new Error("기록 데이터 초기화 실패");
+renderRanking();updateBestRecord();
+if(adminAuthenticated)renderAdminRecords();
+if(!challengeActive)gameScoreDisplay.textContent="0";
+resetConfirmDialog.close();
+challengeMessage.textContent="모든 게임 기록이 초기화되었습니다.";
+}catch(error){
+console.error("기록 초기화 실패:",error);
+resetConfirmDialog.close();
+alert("기록 초기화에 실패했습니다. 브라우저의 저장 공간 설정을 확인해주세요.");
+}
+});
+function pressKey(key){
+if(key._isActive)return;if(challengeActive&&Date.now()>=challengeEndTime)finishChallenge();
+key._isActive=true;total++;key.classList.add("pressed");playKeyAnimation(key);
+if(challengeActive)gameScoreDisplay.textContent=getChallengeScore().toLocaleString("ko-KR");
+key._activeSound=key.dataset.key==="1"?(spawnParticle(key),playOneShot(ASSETS.click)):playOneShot(ASSETS.crack);
+}
 function releaseKey(key){if(!key._isActive)return;key._isActive=false;stopKeyAnimation(key);stopSound(key._activeSound);key._activeSound=null}
 function syncKeyInput(key){const pressed=key._activePointers.size>0||key._keyboardDown;if(pressed)pressKey(key);else releaseKey(key)}
-keys.forEach(key=>{const image=key.querySelector("img");key._baseImageSrc=image?image.src:"";key._activePointers=new Set();key._particles=new Set();key._keyboardDown=false;key._isActive=false;key.addEventListener("pointerdown",event=>{event.preventDefault();key._activePointers.add(event.pointerId);try{key.setPointerCapture(event.pointerId)}catch(error){}syncKeyInput(key)});["pointerup","pointercancel","lostpointercapture"].forEach(type=>key.addEventListener(type,event=>{key._activePointers.delete(event.pointerId);syncKeyInput(key)}));key.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&!event.repeat){event.preventDefault();key._keyboardDown=true;syncKeyInput(key)}});key.addEventListener("keyup",event=>{if(event.key==="Enter"||event.key===" "){key._keyboardDown=false;syncKeyInput(key)}});key.addEventListener("blur",()=>{key._keyboardDown=false;key._activePointers.clear();syncKeyInput(key)})});
+keys.forEach(key=>{
+const image=key.querySelector("img");key._baseImageSrc=image?image.src:"";key._activePointers=new Set();key._particles=new Set();key._keyboardDown=false;key._isActive=false;
+key.addEventListener("pointerdown",event=>{event.preventDefault();key._activePointers.add(event.pointerId);try{key.setPointerCapture(event.pointerId)}catch(error){}syncKeyInput(key)});
+["pointerup","pointercancel","lostpointercapture"].forEach(type=>key.addEventListener(type,event=>{key._activePointers.delete(event.pointerId);syncKeyInput(key)}));
+key.addEventListener("keydown",event=>{if((event.key==="Enter"||event.key===" ")&&!event.repeat){event.preventDefault();key._keyboardDown=true;syncKeyInput(key)}});
+key.addEventListener("keyup",event=>{if(event.key==="Enter"||event.key===" "){key._keyboardDown=false;syncKeyInput(key)}});
+key.addEventListener("blur",()=>{key._keyboardDown=false;key._activePointers.clear();syncKeyInput(key)});
+});
 slider.addEventListener("pointerdown",event=>{if(event.target.closest(".key"))return;swipeStart={x:event.clientX,y:event.clientY,pointerId:event.pointerId}});
 slider.addEventListener("pointerup",event=>{if(!swipeStart||event.pointerId!==swipeStart.pointerId)return;const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))goToPage(currentPage+(dx<0?1:-1));swipeStart=null});
 slider.addEventListener("pointercancel",()=>{swipeStart=null});
 updatePage();updateChallengeDisplay();updateBestRecord();
-
-// 관리자 비밀번호: 최초 기본값은 1234이며 변경 후에는 이 브라우저에 저장됩니다.
-const ADMIN_PASSWORD_KEY = "KEYCAP_PLAYGROUND_ADMIN_PASSWORD";
-function getAdminPassword(){ return localStorage.getItem(ADMIN_PASSWORD_KEY) || "1234"; }
-const adminOverlay=document.getElementById("adminOverlay");
-const adminButton=document.getElementById("adminButton");
-const adminLogin=document.getElementById("adminLogin");
-const adminManager=document.getElementById("adminManager");
-const adminPassword=document.getElementById("adminPassword");
-const adminError=document.getElementById("adminError");
-const adminName=document.getElementById("adminName");
-const adminScore=document.getElementById("adminScore");
-const adminRecordList=document.getElementById("adminRecordList");
-let adminAuthenticated=false;
-let editingAdminRecord=-1;
-
-function getAdminRecords(){
- return getRecords();
-}
-function setAdminRecords(records){
- return saveRecords(sortRecords(records).slice(0,100));
-}
-function closeAdmin(){
- adminOverlay.classList.remove("show");
- adminPassword.value="";
- adminError.textContent="";
-}
-function openAdmin(){
- adminAuthenticated=false;
- adminLogin.classList.remove("admin-hidden");
- adminManager.classList.add("admin-hidden");
- adminOverlay.classList.add("show");
- adminPassword.focus();
-}
+const ADMIN_PASSWORD_KEY="KEYCAP_PLAYGROUND_ADMIN_PASSWORD";
+function getAdminPassword(){return localStorage.getItem(ADMIN_PASSWORD_KEY)||"1234"}
+const passwordTip=$("passwordTip");
+function updatePasswordTip(){passwordTip.hidden=getAdminPassword()!=="1234"}
+updatePasswordTip();const adminOverlay=$("adminOverlay"),adminButton=$("adminButton"),adminLogin=$("adminLogin"),adminManager=$("adminManager"),adminPassword=$("adminPassword"),adminError=$("adminError"),adminName=$("adminName"),adminScore=$("adminScore"),adminRecordList=$("adminRecordList");
+let adminAuthenticated=false,editingAdminRecord=-1;
+function getAdminRecords(){return getRecords()}
+function setAdminRecords(records){return saveRecords(sortRecords(records).slice(0,100))}
+function closeAdmin(){adminOverlay.classList.remove("show");adminPassword.value="";adminError.textContent=""}
+function openAdmin(){adminAuthenticated=false;adminLogin.classList.remove("admin-hidden");adminManager.classList.add("admin-hidden");adminOverlay.classList.add("show");adminPassword.focus()}
 function renderAdminRecords(){
- const records=getAdminRecords();
- adminRecordList.innerHTML="";
- if(!records.length){adminRecordList.textContent="관리자 추가 기록이 없습니다.";return;}
- records.forEach((record,index)=>{
-  const row=document.createElement("div");row.className="admin-row";
-  const label=document.createElement("span");label.textContent=`${record.name} · ${record.score}회`;
-  const edit=document.createElement("button");edit.type="button";edit.textContent="수정";
-  edit.addEventListener("click",()=>{
-   editingAdminRecord=index;adminName.value=record.name;adminScore.value=record.score;
-   document.getElementById("adminSaveRecord").textContent="수정 저장";
-  });
-  const del=document.createElement("button");del.type="button";del.textContent="삭제";
-  del.addEventListener("click",()=>{
-   if(!confirm("이 관리자 기록을 삭제할까요?"))return;
-   const next=getAdminRecords();next.splice(index,1);setAdminRecords(next);renderAdminRecords();renderRanking();updateBestRecord();
-  });
-  row.append(label,edit,del);adminRecordList.append(row);
- });
+const records=getAdminRecords();adminRecordList.replaceChildren();
+if(!records.length){adminRecordList.textContent="관리자 추가 기록이 없습니다.";return}
+const fragment=document.createDocumentFragment();
+records.forEach((record,index)=>{
+const row=document.createElement("div");row.className="admin-row";const label=document.createElement("span");label.textContent=`${record.name} · ${record.score}회`;
+const edit=document.createElement("button");edit.type="button";edit.textContent="수정";edit.addEventListener("click",()=>{editingAdminRecord=index;adminName.value=record.name;adminScore.value=record.score;$("adminSaveRecord").textContent="수정 저장"});
+const del=document.createElement("button");del.type="button";del.textContent="삭제";del.addEventListener("click",()=>{if(!confirm("이 기록을 삭제할까요?"))return;const next=getAdminRecords();next.splice(index,1);if(!setAdminRecords(next))return;renderAdminRecords();renderRanking();updateBestRecord()});
+row.append(label,edit,del);fragment.appendChild(row);
+});
+adminRecordList.appendChild(fragment);
 }
-adminButton?.addEventListener("click",()=>{if(rankingDialog.open)rankingDialog.close();openAdmin();});
-document.getElementById("adminCloseLogin")?.addEventListener("click",closeAdmin);
-document.getElementById("adminClose")?.addEventListener("click",closeAdmin);
-adminOverlay?.addEventListener("click",e=>{if(e.target===adminOverlay)closeAdmin();});
-document.getElementById("adminLoginSubmit")?.addEventListener("click",()=>{
- if(adminPassword.value!==getAdminPassword()){adminError.textContent="비밀번호가 올바르지 않습니다.";return;}
- adminAuthenticated=true;adminLogin.classList.add("admin-hidden");adminManager.classList.remove("admin-hidden");
- adminError.textContent="";renderAdminRecords();
+adminButton.addEventListener("click",()=>{if(rankingDialog.open)rankingDialog.close();openAdmin()});
+$("adminCloseLogin").addEventListener("click",closeAdmin);$("adminClose").addEventListener("click",closeAdmin);
+adminOverlay.addEventListener("click",event=>{if(event.target===adminOverlay)closeAdmin()});
+$("adminLoginSubmit").addEventListener("click",()=>{
+if(adminPassword.value!==getAdminPassword()){adminError.textContent="비밀번호가 올바르지 않습니다.";return}
+adminAuthenticated=true;adminLogin.classList.add("admin-hidden");adminManager.classList.remove("admin-hidden");adminError.textContent="";renderAdminRecords();
 });
-adminPassword?.addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("adminLoginSubmit").click();});
-document.getElementById("adminChangePassword")?.addEventListener("click",()=>{
- if(!adminAuthenticated)return;
- const next=document.getElementById("adminNewPassword").value;
- const confirmNext=document.getElementById("adminConfirmPassword").value;
- const message=document.getElementById("adminPasswordMessage");
- if(next.length<4){message.textContent="비밀번호는 4자 이상 입력해주세요.";return;}
- if(next!==confirmNext){message.textContent="새 비밀번호가 서로 일치하지 않습니다.";return;}
- try{
-  localStorage.setItem(ADMIN_PASSWORD_KEY,next);
-  document.getElementById("adminNewPassword").value="";
-  document.getElementById("adminConfirmPassword").value="";
-  message.textContent="비밀번호가 변경되었습니다. 다음 로그인부터 새 비밀번호를 사용하세요.";
- }catch(error){message.textContent="저장에 실패했습니다. 브라우저 저장 공간을 확인해주세요.";}
+adminPassword.addEventListener("keydown",event=>{if(event.key==="Enter")$("adminLoginSubmit").click()});
+$("adminChangePassword").addEventListener("click",()=>{
+if(!adminAuthenticated)return;const next=$("adminNewPassword").value,confirmNext=$("adminConfirmPassword").value,message=$("adminPasswordMessage");
+if(next.length<4){message.textContent="비밀번호는 4자 이상 입력해주세요.";return}if(next!==confirmNext){message.textContent="새 비밀번호가 서로 일치하지 않습니다.";return}
+try{localStorage.setItem(ADMIN_PASSWORD_KEY,next);updatePasswordTip();$("adminNewPassword").value="";$("adminConfirmPassword").value="";message.textContent="비밀번호가 변경되었습니다. 다음 로그인부터 새 비밀번호를 사용하세요."}
+catch(error){message.textContent="저장에 실패했습니다. 브라우저 저장 공간을 확인해주세요."}
 });
-document.getElementById("adminLogout")?.addEventListener("click",()=>{
- adminAuthenticated=false;adminManager.classList.add("admin-hidden");adminLogin.classList.remove("admin-hidden");adminPassword.value="";
+$("adminLogout").addEventListener("click",()=>{adminAuthenticated=false;adminManager.classList.add("admin-hidden");adminLogin.classList.remove("admin-hidden");adminPassword.value=""});
+$("adminSaveRecord").addEventListener("click",()=>{
+if(!adminAuthenticated)return;const name=adminName.value.trim(),score=Number(adminScore.value);
+if(!name||!Number.isInteger(score)||score<0||score>999999){alert("닉네임과 0 이상의 정수 점수를 입력해주세요.");return}
+const records=getAdminRecords();
+if(editingAdminRecord>=0){
+if(!records[editingAdminRecord]){alert("수정할 기록을 찾을 수 없습니다.");editingAdminRecord=-1;return}
+records[editingAdminRecord]={...records[editingAdminRecord],name,score,admin:true,adminEdited:true,date:records[editingAdminRecord].date||Date.now()};editingAdminRecord=-1;
+}else{records.push({name,score,date:Date.now(),admin:true})}
+if(!setAdminRecords(records))return;adminName.value="";adminScore.value="";$("adminSaveRecord").textContent="기록 추가";renderAdminRecords();renderRanking();updateBestRecord();alert("게임 랭킹에 기록을 저장했습니다.");
 });
-document.getElementById("adminSaveRecord")?.addEventListener("click",()=>{
- if(!adminAuthenticated)return;
- const name=adminName.value.trim(),score=Number(adminScore.value);
- if(!name||!Number.isInteger(score)||score<0||score>999999){alert("닉네임과 0 이상의 정수 점수를 입력해주세요.");return;}
- const records=getAdminRecords();
- if(editingAdminRecord>=0){
-  if(!records[editingAdminRecord]){alert("수정할 기록을 찾을 수 없습니다.");editingAdminRecord=-1;return;}
-  records[editingAdminRecord]={...records[editingAdminRecord],name,score,admin:true,date:records[editingAdminRecord].date||Date.now()};
-  editingAdminRecord=-1;
- }else{
-  records.push({name,score,date:Date.now(),admin:true});
- }
- if(!setAdminRecords(records))return;
- adminName.value="";adminScore.value="";
- document.getElementById("adminSaveRecord").textContent="기록 추가";
- renderAdminRecords();
- renderRanking();
- updateBestRecord();
- alert("게임 랭킹에 기록을 저장했습니다.");
-});
-
-
-
-
-</script>
-</body>
-</html>
+</script></body></html>
