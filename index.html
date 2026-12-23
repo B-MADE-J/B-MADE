@@ -144,7 +144,7 @@ const fragment=document.createDocumentFragment();
 records.slice(0,20).forEach((record,index)=>{
 const row=document.createElement("div");row.className="ranking-row";const number=document.createElement("span");number.className="ranking-number";number.textContent=index===0?"🥇":index===1?"🥈":index===2?"🥉":`${index+1}`;
 const name=document.createElement("span");name.className="ranking-name";name.textContent=record.name;
-if(record.admin===true){const note=document.createElement("small");note.className="admin-record-note";note.textContent="관리자 모드로 추가된 기록입니다";name.appendChild(note)}
+if(record.admin===true){const note=document.createElement("small");note.className="admin-record-note";note.textContent="관리자에 의해 추가된 기록입니다";name.appendChild(note)}
 if(record.adminEdited===true){const note=document.createElement("small");note.className="admin-record-note";note.textContent="관리자에 의해 수정된 기록입니다";name.appendChild(note)}
 const score=document.createElement("span");score.className="ranking-score";score.textContent=`${record.score}회`;const info=document.createElement("div");info.style.display="flex";info.style.flexDirection="column";info.style.alignItems="flex-end";info.style.gap="3px";
 const date=document.createElement("span");date.className="ranking-date";date.textContent=new Date(record.date).toLocaleDateString("ko-KR");info.append(score,date);row.append(number,name,info);fragment.appendChild(row);
