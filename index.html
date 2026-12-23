@@ -106,6 +106,19 @@ h1{margin-bottom:9px;font:clamp(30px,6vw,43px) 'Jua',sans-serif;letter-spacing:-
 @media(max-width:360px){.app{padding-left:10px;padding-right:10px}.brand{font-size:16px}.sound-button,.record-button,.fullscreen-button{padding:0 8px;font-size:10px}.page{height:235px}.key{width:72vw;height:72vw}.hint{max-width:260px;margin-left:auto;margin-right:auto}}
 @media(max-height:680px) and (max-width:600px){.app{justify-content:flex-start}.topline{margin-bottom:12px}.counter{margin-top:12px}.page{height:220px}.hint{margin-top:8px}.footer{margin-top:10px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
+.admin-overlay{position:fixed;inset:0;z-index:10000;background:rgba(20,18,35,.72);display:none;align-items:center;justify-content:center;padding:16px}
+.admin-overlay.show{display:flex}
+.admin-panel{width:min(440px,100%);max-height:min(85vh,760px);overflow:auto;background:#fff;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0005;color:#29243b}
+.admin-panel h2{margin:0 0 8px;font-size:22px}.admin-panel p{margin:0 0 16px;color:#777}
+.admin-panel input{width:100%;box-sizing:border-box;border:1px solid #ddd;border-radius:11px;padding:12px;margin:5px 0 10px;font:inherit}
+.admin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.admin-actions button,.admin-row button{border:0;border-radius:10px;padding:10px 13px;font:inherit;cursor:pointer;background:#eee}
+.admin-actions .primary{background:#6d5ce8;color:white}
+.admin-list{display:grid;gap:8px;margin-top:16px}.admin-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px;background:#f7f6fb;border-radius:12px}
+.admin-row span{min-width:0;overflow-wrap:anywhere}.admin-row button{padding:7px 9px}.admin-hidden{display:none!important}
+.admin-error{color:#c33!important;min-height:1.2em;margin:0 0 8px!important}
+
 </style>
 </head>
 <body>
@@ -162,8 +175,35 @@ h1{margin-bottom:9px;font:clamp(30px,6vw,43px) 'Jua',sans-serif;letter-spacing:-
  <h2 class="dialog-title">🏆 TOP RANKING</h2>
  <p class="dialog-description">15초 게임 최고 기록 순위표</p>
  <div class="ranking-list" id="rankingList"></div>
- <div class="ranking-footer"><button class="dialog-button danger" id="resetRecordsButton" type="button">기록 초기화</button><button class="dialog-button secondary" id="closeRankingButton" type="button">닫기</button></div>
+ <div class="ranking-footer"><button class="dialog-button" id="adminButton" type="button">🔐 관리자</button><button class="dialog-button danger" id="resetRecordsButton" type="button">기록 초기화</button><button class="dialog-button secondary" id="closeRankingButton" type="button">닫기</button></div>
 </dialog>
+
+<div class="admin-overlay" id="adminOverlay" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+ <div class="admin-panel">
+  <h2 id="adminTitle">🔐 관리자 기록 관리</h2>
+  <p id="adminIntro">관리자 비밀번호를 입력하세요.</p>
+  <div id="adminLogin">
+   <label for="adminPassword">비밀번호</label>
+   <input id="adminPassword" type="password" autocomplete="current-password" placeholder="비밀번호 입력">
+   <p class="admin-error" id="adminError"></p>
+   <div class="admin-actions"><button class="primary" id="adminLoginSubmit" type="button">로그인</button><button id="adminCloseLogin" type="button">닫기</button></div>
+  </div>
+  <div id="adminManager" class="admin-hidden">
+   <section class="admin-password-section" style="margin:0 0 18px;padding:12px;border:1px solid #e7e3f2;border-radius:14px;background:#faf9ff">
+    <strong>🔑 관리자 비밀번호 변경</strong>
+    <label for="adminNewPassword" style="display:block;margin-top:10px">새 비밀번호</label><input id="adminNewPassword" type="password" autocomplete="new-password" placeholder="새 비밀번호 (4자 이상)">
+    <label for="adminConfirmPassword">새 비밀번호 확인</label><input id="adminConfirmPassword" type="password" autocomplete="new-password" placeholder="새 비밀번호 다시 입력">
+    <div class="admin-actions"><button class="primary" id="adminChangePassword" type="button">비밀번호 변경</button></div>
+    <p class="admin-error" id="adminPasswordMessage" aria-live="polite"></p>
+   </section>
+   <label for="adminName">닉네임</label><input id="adminName" maxlength="24" placeholder="닉네임">
+   <label for="adminScore">점수 (회)</label><input id="adminScore" type="number" min="0" max="999999" step="1" placeholder="점수">
+   <div class="admin-actions"><button class="primary" id="adminSaveRecord" type="button">기록 추가</button><button id="adminLogout" type="button">로그아웃</button><button id="adminClose" type="button">닫기</button></div>
+   <div class="admin-list" id="adminRecordList"></div>
+  </div>
+ </div>
+</div>
+
 <script>
 "use strict";
 const GITHUB="https://hakgeo212543-hub.github.io/keycap2";
@@ -246,6 +286,108 @@ slider.addEventListener("pointerdown",event=>{if(event.target.closest(".key"))re
 slider.addEventListener("pointerup",event=>{if(!swipeStart||event.pointerId!==swipeStart.pointerId)return;const dx=event.clientX-swipeStart.x,dy=event.clientY-swipeStart.y;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy))goToPage(currentPage+(dx<0?1:-1));swipeStart=null});
 slider.addEventListener("pointercancel",()=>{swipeStart=null});
 updatePage();updateChallengeDisplay();updateBestRecord();
+
+// 관리자 비밀번호: 최초 기본값은 1234이며 변경 후에는 이 브라우저에 저장됩니다.
+const ADMIN_PASSWORD_KEY = "KEYCAP_PLAYGROUND_ADMIN_PASSWORD";
+function getAdminPassword(){ return localStorage.getItem(ADMIN_PASSWORD_KEY) || "1234"; }
+const adminOverlay=document.getElementById("adminOverlay");
+const adminButton=document.getElementById("adminButton");
+const adminLogin=document.getElementById("adminLogin");
+const adminManager=document.getElementById("adminManager");
+const adminPassword=document.getElementById("adminPassword");
+const adminError=document.getElementById("adminError");
+const adminName=document.getElementById("adminName");
+const adminScore=document.getElementById("adminScore");
+const adminRecordList=document.getElementById("adminRecordList");
+let adminAuthenticated=false;
+let editingAdminRecord=-1;
+
+function getAdminRecords(){
+ return getRecords();
+}
+function setAdminRecords(records){
+ return saveRecords(sortRecords(records).slice(0,100));
+}
+function closeAdmin(){
+ adminOverlay.classList.remove("show");
+ adminPassword.value="";
+ adminError.textContent="";
+}
+function openAdmin(){
+ adminAuthenticated=false;
+ adminLogin.classList.remove("admin-hidden");
+ adminManager.classList.add("admin-hidden");
+ adminOverlay.classList.add("show");
+ adminPassword.focus();
+}
+function renderAdminRecords(){
+ const records=getAdminRecords();
+ adminRecordList.innerHTML="";
+ if(!records.length){adminRecordList.textContent="관리자 추가 기록이 없습니다.";return;}
+ records.forEach((record,index)=>{
+  const row=document.createElement("div");row.className="admin-row";
+  const label=document.createElement("span");label.textContent=`${record.name} · ${record.score}회`;
+  const edit=document.createElement("button");edit.type="button";edit.textContent="수정";
+  edit.addEventListener("click",()=>{
+   editingAdminRecord=index;adminName.value=record.name;adminScore.value=record.score;
+   document.getElementById("adminSaveRecord").textContent="수정 저장";
+  });
+  const del=document.createElement("button");del.type="button";del.textContent="삭제";
+  del.addEventListener("click",()=>{
+   if(!confirm("이 관리자 기록을 삭제할까요?"))return;
+   const next=getAdminRecords();next.splice(index,1);setAdminRecords(next);renderAdminRecords();renderRanking();updateBestRecord();
+  });
+  row.append(label,edit,del);adminRecordList.append(row);
+ });
+}
+adminButton?.addEventListener("click",()=>{if(rankingDialog.open)rankingDialog.close();openAdmin();});
+document.getElementById("adminCloseLogin")?.addEventListener("click",closeAdmin);
+document.getElementById("adminClose")?.addEventListener("click",closeAdmin);
+adminOverlay?.addEventListener("click",e=>{if(e.target===adminOverlay)closeAdmin();});
+document.getElementById("adminLoginSubmit")?.addEventListener("click",()=>{
+ if(adminPassword.value!==getAdminPassword()){adminError.textContent="비밀번호가 올바르지 않습니다.";return;}
+ adminAuthenticated=true;adminLogin.classList.add("admin-hidden");adminManager.classList.remove("admin-hidden");
+ adminError.textContent="";renderAdminRecords();
+});
+adminPassword?.addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("adminLoginSubmit").click();});
+document.getElementById("adminChangePassword")?.addEventListener("click",()=>{
+ if(!adminAuthenticated)return;
+ const next=document.getElementById("adminNewPassword").value;
+ const confirmNext=document.getElementById("adminConfirmPassword").value;
+ const message=document.getElementById("adminPasswordMessage");
+ if(next.length<4){message.textContent="비밀번호는 4자 이상 입력해주세요.";return;}
+ if(next!==confirmNext){message.textContent="새 비밀번호가 서로 일치하지 않습니다.";return;}
+ try{
+  localStorage.setItem(ADMIN_PASSWORD_KEY,next);
+  document.getElementById("adminNewPassword").value="";
+  document.getElementById("adminConfirmPassword").value="";
+  message.textContent="비밀번호가 변경되었습니다. 다음 로그인부터 새 비밀번호를 사용하세요.";
+ }catch(error){message.textContent="저장에 실패했습니다. 브라우저 저장 공간을 확인해주세요.";}
+});
+document.getElementById("adminLogout")?.addEventListener("click",()=>{
+ adminAuthenticated=false;adminManager.classList.add("admin-hidden");adminLogin.classList.remove("admin-hidden");adminPassword.value="";
+});
+document.getElementById("adminSaveRecord")?.addEventListener("click",()=>{
+ if(!adminAuthenticated)return;
+ const name=adminName.value.trim(),score=Number(adminScore.value);
+ if(!name||!Number.isInteger(score)||score<0||score>999999){alert("닉네임과 0 이상의 정수 점수를 입력해주세요.");return;}
+ const records=getAdminRecords();
+ if(editingAdminRecord>=0){
+  if(!records[editingAdminRecord]){alert("수정할 기록을 찾을 수 없습니다.");editingAdminRecord=-1;return;}
+  records[editingAdminRecord]={...records[editingAdminRecord],name,score,date:records[editingAdminRecord].date||Date.now()};
+  editingAdminRecord=-1;
+ }else{
+  records.push({name,score,date:Date.now()});
+ }
+ if(!setAdminRecords(records))return;
+ adminName.value="";adminScore.value="";
+ document.getElementById("adminSaveRecord").textContent="기록 추가";
+ renderAdminRecords();
+ renderRanking();
+ updateBestRecord();
+ alert("게임 랭킹에 기록을 저장했습니다.");
+});
+
 </script>
 </body>
 </html>
