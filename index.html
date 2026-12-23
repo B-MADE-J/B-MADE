@@ -85,6 +85,7 @@ h1{margin-bottom:9px;font:clamp(30px,6vw,43px) 'Jua',sans-serif;letter-spacing:-
 .ranking-name{flex:1;min-width:0;overflow:hidden;color:#383047;font-size:14px;font-weight:700;text-align:left;text-overflow:ellipsis;white-space:nowrap}
 .ranking-score{color:#7056bd;font:19px 'Jua',sans-serif;white-space:nowrap}
 .ranking-date{color:#9992a7;font-size:10px}
+.admin-record-note{display:block;margin-top:3px;color:#9b83c5;font-size:9px;font-weight:500;line-height:1.3;white-space:normal}
 .empty-ranking{padding:30px 10px;color:#9992a7;font-size:13px}
 .ranking-footer{margin-top:18px;display:flex;gap:9px}
 @media(max-width:600px){
@@ -274,7 +275,7 @@ function savePlayerRecord(name,score){const records=getRecords();records.push({n
 saveRecordButton.addEventListener("click",()=>{const name=playerName.value.trim();if(!name){alert("이름을 입력해주세요.");playerName.focus();return}if(!Number.isFinite(pendingScore)){alert("기록 점수가 올바르지 않습니다.");return}const saved=savePlayerRecord(name,pendingScore);if(!saved)return;updateBestRecord();resultDialog.close();challengeMessage.textContent=`${name}님의 ${pendingScore}회 기록이 저장되었습니다!`;pendingScore=0});
 playerName.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();saveRecordButton.click()}});
 skipSaveButton.addEventListener("click",()=>{resultDialog.close();challengeMessage.textContent="기록을 저장하지 않았습니다. 다시 도전해보세요!";pendingScore=0});
-function renderRanking(){const records=sortRecords(getRecords());rankingList.innerHTML="";if(records.length===0){const empty=document.createElement("div");empty.className="empty-ranking";empty.textContent="아직 기록이 없습니다. 첫 번째 기록의 주인공이 되어보세요!";rankingList.appendChild(empty);return}records.slice(0,20).forEach((record,index)=>{const row=document.createElement("div");row.className="ranking-row";const number=document.createElement("span");number.className="ranking-number";number.textContent=index===0?"🥇":index===1?"🥈":index===2?"🥉":`${index+1}`;const name=document.createElement("span");name.className="ranking-name";name.textContent=record.name;const score=document.createElement("span");score.className="ranking-score";score.textContent=`${record.score}회`;const info=document.createElement("div");info.style.display="flex";info.style.flexDirection="column";info.style.alignItems="flex-end";info.style.gap="3px";const date=document.createElement("span");date.className="ranking-date";date.textContent=new Date(record.date).toLocaleDateString("ko-KR");info.append(score,date);row.append(number,name,info);rankingList.appendChild(row)})}
+function renderRanking(){const records=sortRecords(getRecords());rankingList.innerHTML="";if(records.length===0){const empty=document.createElement("div");empty.className="empty-ranking";empty.textContent="아직 기록이 없습니다. 첫 번째 기록의 주인공이 되어보세요!";rankingList.appendChild(empty);return}records.slice(0,20).forEach((record,index)=>{const row=document.createElement("div");row.className="ranking-row";const number=document.createElement("span");number.className="ranking-number";number.textContent=index===0?"🥇":index===1?"🥈":index===2?"🥉":`${index+1}`;const name=document.createElement("span");name.className="ranking-name";name.textContent=record.name;if(record.admin===true){const note=document.createElement("small");note.className="admin-record-note";note.textContent="관리자 모드로 추가된 기록입니다";name.appendChild(note)}const score=document.createElement("span");score.className="ranking-score";score.textContent=`${record.score}회`;const info=document.createElement("div");info.style.display="flex";info.style.flexDirection="column";info.style.alignItems="flex-end";info.style.gap="3px";const date=document.createElement("span");date.className="ranking-date";date.textContent=new Date(record.date).toLocaleDateString("ko-KR");info.append(score,date);row.append(number,name,info);rankingList.appendChild(row)})}
 rankingButton.addEventListener("click",()=>{renderRanking();rankingDialog.showModal()});
 closeRankingButton.addEventListener("click",()=>rankingDialog.close());
 resetRecordsButton.addEventListener("click",()=>{if(!confirm("정말 모든 게임 기록을 초기화할까요?\n초기화한 기록은 복구할 수 없습니다."))return;if(saveRecords([])){renderRanking();updateBestRecord();alert("모든 기록이 초기화되었습니다.")}});
@@ -374,10 +375,10 @@ document.getElementById("adminSaveRecord")?.addEventListener("click",()=>{
  const records=getAdminRecords();
  if(editingAdminRecord>=0){
   if(!records[editingAdminRecord]){alert("수정할 기록을 찾을 수 없습니다.");editingAdminRecord=-1;return;}
-  records[editingAdminRecord]={...records[editingAdminRecord],name,score,date:records[editingAdminRecord].date||Date.now()};
+  records[editingAdminRecord]={...records[editingAdminRecord],name,score,admin:true,date:records[editingAdminRecord].date||Date.now()};
   editingAdminRecord=-1;
  }else{
-  records.push({name,score,date:Date.now()});
+  records.push({name,score,date:Date.now(),admin:true});
  }
  if(!setAdminRecords(records))return;
  adminName.value="";adminScore.value="";
@@ -387,6 +388,9 @@ document.getElementById("adminSaveRecord")?.addEventListener("click",()=>{
  updateBestRecord();
  alert("게임 랭킹에 기록을 저장했습니다.");
 });
+
+
+
 
 </script>
 </body>
